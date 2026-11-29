@@ -24,6 +24,10 @@ Nothing in this repository sends information to the past, and no simulation can.
 
 **Peeking at the data inflates false positives.** On pure noise, checking significance at 100 interim points and stopping at the first crossing turns a nominal 5% test into a 31% one, and a nominal 3σ test into one that fires about 13.6 times too often. This is why $N$ is fixed in advance.
 
+## Related work
+
+Each part has a close precedent, discussed in the paper. Rybotycki et al. ([arXiv:2409.11348](https://arxiv.org/abs/2409.11348)) report significant no-signalling violations on IBM devices, which is why crosstalk is treated here as the main systematic. Huang et al. ([arXiv:2501.16335](https://arxiv.org/abs/2501.16335)) run post-selected CTC protocols on cloud hardware for a different purpose. The Transparent Psi Project ([Kekecs et al. 2023](https://doi.org/10.1098/rsos.191375)) is the closest pre-registered precedent for the protocol, which differs by fixing the causal order with a physical trigger and by testing association rather than hit rate.
+
 ## Quick start
 
 Python 3.11 or newer.

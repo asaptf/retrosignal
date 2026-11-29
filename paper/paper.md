@@ -22,6 +22,10 @@ The paper has two parts. Section 3 surveys the routes by which retrocausal signa
 
 Everything here is simulation. No data from quantum hardware are reported, and no anomalous effect is reported.
 
+### Related work
+
+Each of the three tools has a close precedent. Rybotycki, Białecki, Batle and Bednorz [37] tested no-signalling on IBM Quantum devices with very large samples and reported statistically significant violations, which they argue cannot be explained by simple ZZ crosstalk; what produces them remains under discussion. Their result is the strongest reason to treat crosstalk as the central systematic of any on-chip no-signalling test, and it motivates the layout control of Section 4.2. Post-selected CTC protocols have been run on cloud superconducting and trapped-ion hardware by Huang and co-workers [38], who use them to decode scrambled quantum information rather than to compare CTC models; the grandfather family of Section 4.1, on which the P-CTC and D-CTC predictions separate maximally, is a different use of the same construction. On the methodological side, the Transparent Psi Project [39] ran a multi-laboratory, fully pre-registered replication of one of Bem's experiments, designed jointly by proponents and sceptics, and found a hit rate of 49.89% against a chance level of 50%. A follow-up with the same procedures [40] found an exploratory deviation in the opposite direction, confirmed it once ($p = 0.013$, $N = 127{,}000$) and failed to reproduce it in a third, larger study ($N = 217{,}800$); its authors judged a statistical or methodological artefact more plausible than an anomalous effect. That sequence is a concrete argument for the 5σ threshold used here. The protocol of Section 4.3 differs from these designs in two respects: the causal order of guess and draw is fixed by a physical trigger rather than by timestamps, and the test is for association between guess and bit rather than for a hit rate above one half.
+
 ## 2. Background
 
 ### 2.1 No-signalling and what it assumes
@@ -60,7 +64,7 @@ $$C = \frac{1}{d}\,\mathrm{Tr}_{\mathrm{CTC}}[U],$$
 
 followed by renormalisation, where $d$ is the dimension of the CTC system. Histories for which $C|\psi\rangle = 0$ are forbidden, and the normalised output $C\rho C^\dagger/\mathrm{Tr}(C\rho C^\dagger)$ is defined only when the success probability is positive. The same paper reports a photonic test of the model's consistency condition.
 
-Both models are nonlinear in the input state, which is why neither is ruled out by the argument of Section 2.1 and why both have unusual computational power: computation with D-CTCs is equivalent to PSPACE [24]. D-CTCs have been simulated photonically [25]. A simulation of either model in the laboratory reproduces the model's input-output statistics with resources that respect ordinary causality. In the P-CTC case the resource is post-selection, and this point is central to what follows.
+Both models are nonlinear in the input state, which is why neither is ruled out by the argument of Section 2.1 and why both have unusual computational power: computation with D-CTCs is equivalent to PSPACE [24]. D-CTCs have been simulated photonically [25], and P-CTC protocols have been run on cloud quantum processors [38]. A simulation of either model in the laboratory reproduces the model's input-output statistics with resources that respect ordinary causality. In the P-CTC case the resource is post-selection, and this point is central to what follows.
 
 ### 2.4 Indefinite causal order
 
@@ -211,7 +215,7 @@ Before post-selection the coin's marginal is $1/2$ for every $\varphi$, as no-si
 
 On the noiseless simulator Bob's marginal is 0.4985 when Alice measures $Z$ and 0.4988 when she measures $X$, giving $z = 0.12$. Under the IBM noise model the values are 0.4994 and 0.4971, giving $z = -1.02$. Neither is significant, and both are consistent with no dependence on Alice's setting.
 
-The noise-model result needs a qualification. The vendor noise model contains no correlated crosstalk between Alice's control pulse and Bob's qubit, so it cannot produce the artefact this test is designed to catch. Real hardware may.
+The noise-model result needs a qualification. The vendor noise model contains no correlated crosstalk between Alice's control pulse and Bob's qubit, so it cannot produce the artefact this test is designed to catch. Real hardware can: significant violations of no-signalling have been reported on IBM devices [37]. The comparison of an adjacent pair with a distant one, with the setting-by-layout interaction as the test statistic, is meant to tell such an effect apart from new physics, since a genuine failure of no-signalling has no reason to depend on where the two qubits sit on the chip.
 
 The injected-crosstalk simulation shows how the artefact would look (Figure 3a). With $\Delta = \gamma/2$ and $p = 1/2$, the runs per setting for an expected $z$ of 5 are $5\times10^{5}$ for $\gamma = 10^{-2}$, $5\times10^{7}$ for $\gamma = 10^{-3}$ and $5\times10^{9}$ for $\gamma = 10^{-4}$. Below these sample sizes the crosstalk is hidden in shot noise and the test passes. Above them a perfectly ordinary instrumental effect crosses a discovery threshold. A no-signalling test on a single chip is therefore only as good as its independent characterisation of crosstalk, and a small experiment that finds no violation has not shown that a large one would not.
 
@@ -314,6 +318,10 @@ Code, figures and text were prepared with the assistance of AI tools; the author
 34. B. S. Kay, M. J. Radzikowski and R. M. Wald, "Quantum field theory on spacetimes with a compactly generated Cauchy horizon," *Commun. Math. Phys.* **183**, 533 (1997).
 35. M. Araújo, C. Branciard, F. Costa, A. Feix, C. Giarmatzi and Č. Brukner, "Witnessing causal nonseparability," *New J. Phys.* **17**, 102001 (2015).
 36. G. Etesi and I. Németi, "Non-Turing computations via Malament–Hogarth space-times," *Int. J. Theor. Phys.* **41**, 341 (2002).
+37. T. Rybotycki, T. Białecki, J. Batle and A. Bednorz, "Violation of no-signaling on a public quantum computer," *Adv. Quantum Technol.* 2400661 (2025); arXiv:2409.11348.
+38. Y.-T. Huang *et al.*, "Experimental simulation of postselected closed timelike curves for decoding scrambled quantum information," *Phys. Rev. Research* **8**, 023084 (2026); arXiv:2501.16335.
+39. Z. Kekecs *et al.*, "Raising the value of research studies in psychological science by increasing the credibility of research reports: the transparent Psi project," *R. Soc. Open Sci.* **10**, 191375 (2023).
+40. J. Walleczek *et al.*, "Metascientific replication project with the advanced meta-experimental protocol of the transparent psi project procedures for testing the precognitive effect claimed by Bem," *PLOS ONE* **20**, e0335330 (2025).
 
 ## Appendix A. Pre-registration template
 
