@@ -2,7 +2,7 @@ import numpy as np
 import pytest
 
 from retrosignal import protocol
-from retrosignal.protocol import Event, Preregistration
+from retrosignal.protocol import Event, Preregistration, Trial
 
 
 def test_commitment_round_trip_and_binding():
@@ -12,38 +12,74 @@ def test_commitment_round_trip_and_binding():
 
 
 def test_preregistration_digest_is_stable_and_sensitive():
-    a = Preregistration(n_trials=1000)
-    assert a.digest() == Preregistration(n_trials=1000).digest()
-    assert a.digest() != Preregistration(n_trials=1001).digest()
+    a = Preregistration(n_attempts=1000)
+    assert a.digest() == Preregistration(n_attempts=1000).digest()
+    assert a.digest() != Preregistration(n_attempts=1001).digest()
 
 
 def test_null_campaign_is_not_significant():
     rng = np.random.default_rng(1)
     trials = protocol.simulate_campaign(5000, rng)
-    res = protocol.analyse(trials, Preregistration(n_trials=5000))
-    assert res.rejected_trials == 0
+    res = protocol.analyse(trials, Preregistration(n_attempts=5000))
+    assert res.invalid == 0
     assert not res.significant
 
 
-def test_injected_leak_is_detected():
+def test_forward_leak_through_the_trigger_is_detected():
     rng = np.random.default_rng(2)
     n = 5000
-    trials = protocol.simulate_campaign(n, rng, leak=0.05)  # expected z = 2*0.05*sqrt(5000) ~ 7
-    res = protocol.analyse(trials, Preregistration(n_trials=n))
+    trials = protocol.simulate_campaign(n, rng, leak=0.05)  # expected z ~ 7
+    res = protocol.analyse(trials, Preregistration(n_attempts=n))
     assert res.significant
 
 
-def test_out_of_order_trial_is_rejected_and_blocks_scoring():
+def test_matched_marginal_biases_fool_the_hit_rate_but_not_the_association_test():
+    rng = np.random.default_rng(12)
+    n = 40_000
+    trials = protocol.simulate_campaign(n, rng, guess_bias=0.1, qrng_bias=0.1)
+    res = protocol.analyse(trials, Preregistration(n_attempts=n))
+    assert protocol.p_to_sigma(res.naive_hit_p) > 5  # hit rate 0.52
+    assert not res.significant
+
+
+def test_out_of_order_attempt_is_imputed_as_a_miss():
     rng = np.random.default_rng(3)
     trials = protocol.simulate_campaign(100, rng)
     trials[10].events = [Event.QRNG_DRAW, *[e for e in trials[10].events if e != Event.QRNG_DRAW]]
     assert not trials[10].valid()
-    with pytest.raises(ValueError, match="cannot be scored"):
-        protocol.analyse(trials, Preregistration(n_trials=100))
+    res = protocol.analyse(trials, Preregistration(n_attempts=100))
+    assert res.invalid == 1
+    assert res.n == 100
 
 
-def test_tampered_reveal_is_rejected():
+def test_invalidating_misses_cannot_manufacture_a_signal():
     rng = np.random.default_rng(4)
+    n = 4000
+    trials = protocol.simulate_campaign(n, rng)
+    for t in trials:
+        if t.guess != t.bit:
+            t.qrng_ok = False  # an experimenter "discarding" every miss
+    res = protocol.analyse(trials, Preregistration(n_attempts=n))
+    assert res.invalid > n // 3
+    assert not res.significant
+
+
+@pytest.mark.parametrize("mutate", ["drop", "duplicate", "extra"])
+def test_attempt_set_must_match_the_schedule(mutate):
+    rng = np.random.default_rng(5)
+    trials = protocol.simulate_campaign(50, rng)
+    if mutate == "drop":
+        trials = trials[:-1]
+    elif mutate == "duplicate":
+        trials[-1].index = 0
+    else:
+        trials.append(Trial(50))
+    with pytest.raises(ValueError, match="cannot be scored"):
+        protocol.analyse(trials, Preregistration(n_attempts=50))
+
+
+def test_tampered_reveal_is_invalid():
+    rng = np.random.default_rng(6)
     trials = protocol.simulate_campaign(10, rng)
     trials[0].guess = 1 - trials[0].guess
     assert not trials[0].valid()
@@ -54,11 +90,14 @@ def test_sigma_round_trip():
     assert protocol.sigma_to_p(5.0) == pytest.approx(2.87e-7, rel=0.01)
 
 
-def test_power_and_trials_per_bit_are_consistent():
+def test_design_numbers():
     leak = 1e-3
-    n = protocol.trials_per_bit(leak)
-    assert n == pytest.approx(6.25e6)
-    assert protocol.power(int(n), leak) == pytest.approx(0.5, abs=0.02)
+    n50 = protocol.trials_for_expected_z(leak)
+    n80 = protocol.trials_for_power(leak, 0.8)
+    assert n50 == pytest.approx(6.25e6)
+    assert n80 == pytest.approx(8.53e6, rel=0.01)
+    assert protocol.power(int(n50), leak) == pytest.approx(0.5, abs=0.02)
+    assert protocol.power(int(n80), leak) == pytest.approx(0.8, abs=0.02)
 
 
 def test_optional_stopping_inflates_false_positives():
