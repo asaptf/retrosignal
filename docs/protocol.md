@@ -61,7 +61,7 @@ from the future. The pipeline's validation leak is modelled on exactly this.
   "n_attempts": 0,
   "threshold_sigma": 5.0,
   "alternative": "greater",
-  "analysis": "one-sided Fisher exact test of positive association between guess and bit; invalid attempts imputed as misses",
+  "analysis": "one-sided Fisher exact test of positive association between guess and bit; invalid attempts imputed as misses, split between the two kinds of miss so as to maximise the p-value (worst case for the alternative)",
   "stopping_rule": "fixed N; no interim looks",
   "notes": "QRNG model and serial; trigger channel; site coordinates; who holds the salts"
 }
@@ -84,7 +84,10 @@ An attempt is invalid if any of these hold:
 3. the QRNG health check for that draw failed (logged before the reveal).
 
 Invalid attempts are **not dropped**. They are counted and imputed as misses,
-so declaring an attempt invalid can never help H1. If the set of attempt
+split between `(g, b) = (1, 0)` and `(0, 1)` in whichever way gives the largest
+p-value (`retrosignal.protocol.worst_case_imputation`). A fixed split is not
+enough: invalidating only one kind of miss would shift the margins and could
+turn independent data into a significant association. If the set of attempt
 indices in the data differs from `0 .. N-1`, the campaign is not scored and is
 reported as failed.
 

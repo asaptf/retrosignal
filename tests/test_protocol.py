@@ -64,6 +64,46 @@ def test_invalidating_misses_cannot_manufacture_a_signal():
     assert not res.significant
 
 
+def _campaign_from_cells(cells: dict[tuple[int, int], int], invalidate: set) -> list[Trial]:
+    trials, i = [], 0
+    for (g, b), n in cells.items():
+        for _ in range(n):
+            t = Trial(i, guess=g, bit=b, events=list(protocol.REQUIRED_ORDER))
+            t.digest, t.salt = protocol.commit(g, salt=bytes(16))
+            t.qrng_ok = (g, b) not in invalidate
+            trials.append(t)
+            i += 1
+    return trials
+
+
+@pytest.mark.parametrize("cell", [(1, 0), (0, 1)])
+def test_invalidating_one_kind_of_miss_cannot_manufacture_a_signal(cell):
+    # Independent data, exactly 50% hits. A fixed imputation rule (e.g. split
+    # invalid attempts evenly between the two kinds of miss) turns this into a
+    # >6 sigma "discovery"; the worst-case rule must not.
+    cells = {(1, 1): 2500, (1, 0): 2500, (0, 1): 2500, (0, 0): 2500}
+    trials = _campaign_from_cells(cells, invalidate={cell})
+    res = protocol.analyse(trials, Preregistration(n_attempts=10_000))
+    assert res.invalid == 2500
+    assert not res.significant
+    assert res.p_value > 0.4
+
+
+def test_worst_case_imputation_matches_brute_force():
+    rng = np.random.default_rng(21)
+    for _ in range(40):
+        valid = rng.integers(0, 40, size=(2, 2))
+        k = int(rng.integers(0, 12))
+        _, p = protocol.worst_case_imputation(valid, k)
+        brute = max(
+            protocol._fisher_greater(valid + np.array([[a, b], [c, k - a - b - c]]))
+            for a in range(k + 1)
+            for b in range(k + 1 - a)
+            for c in range(k + 1 - a - b)
+        )
+        assert p == pytest.approx(brute, rel=1e-9, abs=1e-15)
+
+
 @pytest.mark.parametrize("mutate", ["drop", "duplicate", "extra"])
 def test_attempt_set_must_match_the_schedule(mutate):
     rng = np.random.default_rng(5)

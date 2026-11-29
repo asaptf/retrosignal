@@ -76,7 +76,8 @@ class Preregistration:
     alternative: str = "greater"
     analysis: str = (
         "one-sided Fisher exact test of positive association between guess and bit; "
-        "invalid attempts imputed as misses"
+        "invalid attempts imputed as misses, split between the two kinds of miss so as "
+        "to maximise the p-value (worst case for the alternative)"
     )
     stopping_rule: str = "fixed N; no interim looks"
     notes: str = ""
@@ -203,15 +204,53 @@ def sigma_to_p(sigma: float) -> float:
     return float(stats.norm.sf(sigma))
 
 
+def _fisher_greater(table: np.ndarray) -> float:
+    return float(stats.fisher_exact(table, alternative="greater").pvalue)
+
+
+def worst_case_imputation(valid: np.ndarray, k: int) -> tuple[np.ndarray, float]:
+    """Place ``k`` invalid attempts where they help the alternative least.
+
+    ``valid`` is the 2x2 table ``[[g1b1, g1b0], [g0b1, g0b0]]`` of valid
+    attempts. Among all ways of assigning the ``k`` invalid attempts to cells,
+    return the completed table with the largest one-sided Fisher p-value.
+
+    Adding a count to a concordant cell never raises this p-value and adding
+    one to a discordant cell never lowers it, so the maximum lies among the
+    splits of ``k`` between the two discordant cells; the p-value is unimodal
+    in that split, so an integer ternary search finds it. (The result is
+    checked against brute force over all allocations in
+    ``tests/test_protocol.py``.)
+
+    Imputing invalid attempts with any *fixed* rule is not safe: an analyst
+    who invalidates only one kind of miss can then shift the margins and
+    manufacture an association out of independent data.
+    """
+
+    def completed(j: int) -> np.ndarray:
+        return valid + np.array([[0, j], [k - j, 0]], dtype=np.int64)
+
+    lo, hi = 0, k
+    while hi - lo > 2:
+        m1 = lo + (hi - lo) // 3
+        m2 = hi - (hi - lo) // 3
+        if _fisher_greater(completed(m1)) < _fisher_greater(completed(m2)):
+            lo = m1 + 1
+        else:
+            hi = m2
+    best = max(range(lo, hi + 1), key=lambda j: _fisher_greater(completed(j)))
+    table = completed(best)
+    return table, _fisher_greater(table)
+
+
 def analyse(trials: list[Trial], prereg: Preregistration) -> Analysis:
     """Score a campaign exactly as pre-registered.
 
     The attempt indices must be exactly ``0 .. n_attempts - 1``; otherwise the
     campaign is not scored. Invalid attempts (broken commitment, wrong event
-    order, failed QRNG health check) are counted and imputed as misses,
-    alternating ``(g, b) = (1, 0)`` and ``(0, 1)`` so the margins stay
-    balanced. Imputation can only weaken a positive association, so
-    invalidating inconvenient attempts cannot help the alternative.
+    order, failed QRNG health check) are counted and imputed as misses in the
+    way least favourable to the alternative (``worst_case_imputation``), so
+    invalidating inconvenient attempts cannot manufacture a signal.
     """
     indices = sorted(t.index for t in trials)
     if indices != list(range(prereg.n_attempts)):
@@ -219,17 +258,16 @@ def analyse(trials: list[Trial], prereg: Preregistration) -> Analysis:
             f"expected attempts 0..{prereg.n_attempts - 1} exactly once each, got "
             f"{len(trials)} records; the campaign cannot be scored"
         )
-    table = np.zeros((2, 2), dtype=np.int64)
+    valid = np.zeros((2, 2), dtype=np.int64)
     invalid = 0
     for t in trials:
         if t.valid():
-            table[1 - t.guess, 1 - t.bit] += 1
+            valid[1 - t.guess, 1 - t.bit] += 1
         else:
-            table[(0, 1) if invalid % 2 == 0 else (1, 0)] += 1
             invalid += 1
+    table, p = worst_case_imputation(valid, invalid)
     hits = int(table[0, 0] + table[1, 1])
     n = int(table.sum())
-    p = float(stats.fisher_exact(table, alternative="greater").pvalue)
     sigma = p_to_sigma(p)
     naive = float(stats.binom.sf(hits - 1, n, 0.5))
     return Analysis(
