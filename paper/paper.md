@@ -1,0 +1,325 @@
+# Testing retrocausal signalling claims: post-selected closed timelike curves, crosstalk-aware no-signalling tests, and a pre-registered commit–reveal protocol
+
+**Andrey Sapunov**
+
+*Preprint, version 0.1. Simulation study; no hardware data.*
+
+## Abstract
+
+Could a receiver record a bit that predicts a bit chosen later, in its own timelike future, by a quantum random number generator? Established physics answers no, for three independent reasons: the no-signalling theorem of quantum mechanics, relativistic causality, and the thermodynamic arrow of records. We take the question seriously enough to state what would have to be true for the answer to be yes, and to build the tools that would test such a claim. We survey the three routes by which the standard answer could fail (a breakdown of no-signalling inside quantum theory, closed timelike curves in general relativity, and indefinite causal order in quantum gravity) and state the main obstacle on each. We then contribute three pieces of simulation and analysis software. First, a one-parameter "grandfather family" of circuits for which the post-selected (P-CTC) and Deutsch (D-CTC) models of a closed timelike curve give different predictions; the P-CTC statistics are reproduced on a three-qubit circuit, noiseless and under a calibrated noise model of a 127-qubit superconducting processor. Second, a no-signalling test on a Bell pair with an explicit model of setting-dependent crosstalk, which is the artefact most likely to imitate a signal on a shared chip. Third, a commit, trigger and reveal protocol with a pre-registered fixed-$N$ analysis, validated against null data, an injected leak, tampered reveals and misordered events. We also quantify how optional stopping inflates false-positive rates. We report no retrocausal effect and none is expected from a simulation. Simulating a post-selected closed timelike curve discards runs; it sends nothing to the past.
+
+## 1. Introduction
+
+The claim that information can be received from the future recurs in physics and outside it. Inside physics it appears as a respectable question about closed timelike curves, nonlinear extensions of quantum mechanics and indefinite causal structure. Outside physics it appears as reports of anomalous anticipation, of which the best known recent example is Bem's series of experiments [28], which did not replicate [29]. The two literatures rarely meet.
+
+This paper is an attempt to write that statement down and to prepare the tools to test it. The operational question is narrow. A receiver records a bit $g$. Later, at an event in the receiver's timelike future, a sender draws a bit $b$ from a quantum random number generator (QRNG). Can $g$ be correlated with $b$?
+
+Known physics says no, and it says so three times over. The no-signalling theorem [1] shows that no local operation on one part of an entangled system changes the statistics of another part. Relativistic causality adds that any signal outside the light cone is a signal into the past in some inertial frame, so a ban on one is a ban on the other. The thermodynamic arrow explains why records exist of the past and not of the future: a record is a low-entropy correlation with an earlier state, and its formation relies on the same boundary condition that gives the second law its direction. A retrocausal signal would have to defeat all three.
+
+We do not argue that these pillars are likely to fall. We ask where a failure could come from, and what experiment could tell a real failure from an instrumental or statistical artefact. A positive result would far more probably be a mistake than a discovery, so most of the effort belongs in the controls.
+
+The paper has two parts. Section 3 surveys the routes by which retrocausal signalling could arise and names the principal obstacle on each. Sections 4 and 5 describe three tools and their validation: a family of circuits on which the two standard quantum models of a closed timelike curve disagree; a no-signalling test with an explicit crosstalk model; and a commit, trigger and reveal protocol with a pre-registered analysis that refuses to score malformed data. A Monte Carlo estimate of the false-positive inflation caused by optional stopping motivates the fixed-$N$ design.
+
+Everything here is simulation. No data from quantum hardware are reported, and no anomalous effect is reported.
+
+## 2. Background
+
+### 2.1 No-signalling and what it assumes
+
+Let Alice and Bob share a state $\rho_{AB}$. If Alice applies any quantum channel with Kraus operators $\{K_i\}$ to her subsystem, Bob's reduced state is
+
+$$\rho_B' = \mathrm{Tr}_A\Big[\sum_i (K_i \otimes I)\,\rho_{AB}\,(K_i^\dagger \otimes I)\Big] = \mathrm{Tr}_A[\rho_{AB}] = \rho_B ,$$
+
+because $\sum_i K_i^\dagger K_i = I$ and the partial trace is cyclic on $A$. Bob's statistics therefore carry no information about Alice's choice. This is the argument of Ghirardi, Rimini and Weber [1].
+
+The derivation uses three ingredients: linear evolution of the density operator, the Born rule for outcome probabilities, and a tensor-product structure in which Alice's operations act trivially on Bob. Each has been examined as a possible point of failure. Weinberg's nonlinear generalisation of quantum mechanics [2] was shown by Gisin [3] and Polchinski [4] to permit superluminal communication, and precision spectroscopy bounds nonlinear terms of this type tightly [5]. A departure from the Born rule would generically appear as higher-order interference, measured by the Sorkin parameter [6], which a triple-slit experiment found consistent with zero [7]. Valentini showed that in pilot-wave theory an ensemble out of quantum equilibrium could be used to signal [8]. We return to these in Section 3.
+
+### 2.2 Closed timelike curves in general relativity
+
+General relativity admits solutions with closed timelike curves (CTCs). The case most often discussed is the traversable-wormhole time machine of Morris, Thorne and Yurtsever [9], in which a relative time shift between the two mouths of a wormhole turns it into a path to the past. Holding such a wormhole open requires matter that violates the averaged null energy condition. Quantum fields can violate pointwise energy conditions, but quantum inequalities restrict the magnitude and duration of the violation and place strong constraints on macroscopic traversable geometries [10].
+
+Kim and Thorne [11] found that the renormalised stress-energy of a quantum field diverges as a chronology horizon forms, but argued that quantum-gravity effects might cut the divergence off before it destroys the wormhole. Hawking [12] drew the opposite conclusion and proposed that the laws of physics prevent CTCs from appearing. Chronology protection is a conjecture. It has not been proved, and its status depends on a theory of quantum gravity that does not yet exist.
+
+Traversable wormholes that are solutions of known physics have since been constructed [13, 14]. They do not allow a traveller to beat a light signal sent through the exterior, so they do not by themselves give a time machine. In 2022 an experiment described as traversable wormhole dynamics on a quantum processor was reported [26]; it was a simulation of a holographic model, and its interpretation drew a published critique [27]. It is not evidence about spacetime wormholes.
+
+Two further points matter for the operational question. A wormhole time machine cannot deliver a message to a time before the machine was built, because the CTCs exist only to the future of the chronology horizon. And where CTCs do exist, classical analyses suggest that self-consistent evolutions are available for generic initial data [15], an idea usually called the Novikov self-consistency principle. Consistency removes paradoxes; it does not remove the signalling.
+
+### 2.3 Quantum models of closed timelike curves
+
+Two quantum models of a CTC are in common use. Both describe a chronology-respecting (CR) system that interacts through a unitary $U$ with a system that traverses the curve.
+
+In Deutsch's model (D-CTC) [22], the CTC system is assigned a state $\tau$ that must be a fixed point of the loop,
+
+$$\tau = \mathrm{Tr}_{\mathrm{CR}}\big[U(\rho \otimes \tau)U^\dagger\big],$$
+
+and the CR output is $\mathrm{Tr}_{\mathrm{CTC}}[U(\rho\otimes\tau)U^\dagger]$. A fixed point always exists. It need not be unique, and Deutsch proposed taking the one of maximum entropy.
+
+In the post-selected model (P-CTC) of Lloyd and co-workers [23], the CTC is represented by teleportation through a maximally entangled pair, with the final Bell measurement post-selected on the outcome that needs no correction. The CR system then evolves under the operator
+
+$$C = \frac{1}{d}\,\mathrm{Tr}_{\mathrm{CTC}}[U],$$
+
+followed by renormalisation, where $d$ is the dimension of the CTC system. Histories for which $C|\psi\rangle = 0$ are forbidden. The same paper reports a photonic test of the model's consistency condition.
+
+Both models are nonlinear in the input state, which is why neither is ruled out by the argument of Section 2.1 and why both have unusual computational power: computation with D-CTCs is equivalent to PSPACE [24]. D-CTCs have been simulated photonically [25]. A simulation of either model in the laboratory reproduces the model's input-output statistics with resources that respect ordinary causality. In the P-CTC case the resource is post-selection, and this point is central to what follows.
+
+### 2.4 Indefinite causal order
+
+Quantum theory allows the order of two operations to be controlled by a quantum system. In the quantum switch [16], a control qubit in superposition determines whether $A$ acts before $B$ or $B$ before $A$; a photonic implementation was reported by Procopio and co-workers [17]. The process-matrix framework of Oreshkov, Costa and Brukner [18] generalises this. It assumes that quantum mechanics holds locally in each laboratory and makes no assumption about a global causal order. It admits correlations that are incompatible with any definite order, yet by construction no party can signal to its own past. Indefinite causal order is therefore not, as far as is known, a retrocausal channel. It is relevant because a quantum theory of gravity may be expected to make causal structure dynamical, and proposals to detect gravity-mediated entanglement [19, 20] aim at the first experimental access to that regime.
+
+## 3. Where a loophole could live
+
+For the receiver's bit to predict the sender's later bit, at least one of the assumptions in Section 2 has to fail. We group the possibilities into three routes and one excluded case. Diagram 1 summarises them.
+
+```mermaid
+flowchart TD
+    Q["Can a recorded bit predict a later QRNG bit?"]
+    A["Route A: no-signalling breakdown"]
+    B["Route B: CTC in general relativity"]
+    C["Route C: indefinite causal order"]
+    X["Cauchy horizon of a rotating black hole (excluded)"]
+    Q -->|"needs nonlinearity, Born-rule violation or quantum non-equilibrium; bounded by experiment; gives faster-than-light, not past-directed, signals if a preferred frame exists"| A
+    Q -->|"needs averaged-null-energy violation; chronology protection conjectured; no access to times before construction"| B
+    Q -->|"known processes do not signal to one's own past; regime experimentally inaccessible"| C
+    Q -->|"nothing returns; horizon unstable to mass inflation"| X
+```
+
+**Diagram 1.** Routes by which the standard negative answer could fail, with the principal obstacle on each edge.
+
+**Route A: breakdown of no-signalling inside quantum theory.** Nonlinear evolution [2–4], a violation of the Born rule [6] or quantum non-equilibrium [8] would each make the nonlocality of entangled states usable for signalling. The first two are bounded by experiment [5, 7] and no non-equilibrium ensemble has been observed. There is a caveat even if one of them failed. Theories of this kind typically come with a preferred foliation of spacetime, in which case the signalling is faster than light with respect to the preferred frame and does not run into the past. Turning it into a message to one's own past requires the further assumption that no such foliation exists.
+
+**Route B: closed timelike curves in general relativity.** This is the only route on which known theory contains past-directed causal curves at all. The obstacles are those of Section 2.2: sustained violation of the averaged null energy condition [9, 10], the behaviour of quantum fields at the chronology horizon [11] and the conjecture built on it [12]. A machine of this kind cannot reach times before it was switched on, so it has no bearing on any experiment that can be run today.
+
+**Route C: quantum gravity and indefinite causal order.** If causal structure is itself quantum, the notion of "later" in our operational question may lose its meaning in some regime. The frameworks that exist [16, 18] do not provide signalling to one's own past, and the regime is far from experimental reach; the nearest proposals [19, 20] test whether gravity can entangle, which is a much weaker statement.
+
+**Excluded: the inner horizon of a rotating black hole.** An observer falling toward the Cauchy horizon of a rotating black hole could in principle receive the entire future history of the exterior in finite proper time, but nothing returns to the exterior, and the horizon is unstable to mass inflation [21]. This is not a channel to anyone's past.
+
+None of the routes is closed by a theorem that covers all conceivable physics. All are constrained, and Route B is the only one that offers past-directed signalling without additional assumptions. Appendix A records the rough credences that were used when this project was planned.
+
+## 4. Methods
+
+### 4.1 P-CTC and D-CTC on a grandfather family
+
+We use a two-qubit interaction with one free parameter. The CR qubit is a quantum coin prepared as $R_y(\theta)|0\rangle$; $\theta = \pi/2$ gives a fair coin. The coin controls a rotation $R_x(\varphi)$ on the CTC qubit:
+
+$$U(\varphi) = |0\rangle\langle 0| \otimes I + |1\rangle\langle 1| \otimes R_x(\varphi).$$
+
+At $\varphi = \pi$ the rotation is a bit flip up to a phase, and the circuit is the grandfather paradox: when the coin reads 1, the bit sent back negates itself. Intermediate $\varphi$ interpolates between no paradox and the full one, and we refer to $\varphi$ as the paradox strength.
+
+Since $\mathrm{Tr}[R_x(\varphi)] = 2\cos(\varphi/2)$, the P-CTC operator of Section 2.3 is
+
+$$C = |0\rangle\langle 0| + \cos(\varphi/2)\,|1\rangle\langle 1| .$$
+
+Applied to the coin state this gives the post-selection success probability and the conditional coin statistics in closed form:
+
+$$p_{\mathrm{succ}} = \cos^2(\theta/2) + \cos^2(\varphi/2)\,\sin^2(\theta/2),$$
+
+$$P(\mathrm{coin}=1 \mid \mathrm{success}) = \frac{\cos^2(\varphi/2)\,\sin^2(\theta/2)}{p_{\mathrm{succ}}} .$$
+
+At $\theta = \pi/2$ and $\varphi = \pi$ these give $P(1) = 0$ and $p_{\mathrm{succ}} = 1/2$. The nominally fair coin always reads 0 in the runs that are kept, and half the runs are discarded.
+
+For the D-CTC model we compute the fixed point numerically as the Cesàro average of the iterated loop map started from the maximally mixed state, which is a common computational form of the maximum-entropy prescription. In this family the D-CTC model leaves the coin at $P(1) = \sin^2(\theta/2)$, that is $1/2$ for the fair coin, for every $\varphi$. The two models therefore make different predictions for the same circuit, and the difference is largest where the paradox is strongest.
+
+The P-CTC is implemented as a three-qubit circuit (Figure 2): a Bell pair is prepared on the CTC qubit and an ancilla, the controlled rotation acts from the coin onto the CTC qubit, and a Bell measurement on the CTC qubit and ancilla closes the loop. Runs are kept when the Bell measurement returns 00. We run the circuit with Qiskit Aer [33] in two configurations: noiseless, and with the calibrated noise model of a 127-qubit IBM Eagle processor snapshot (`FakeSherbrooke`, distributed with `qiskit-ibm-runtime`). Each of nine values of $\varphi$ between 0 and $\pi$ is run with 20,000 shots at $\theta = \pi/2$.
+
+### 4.2 No-signalling test with a crosstalk model
+
+Alice and Bob share $|\Phi^+\rangle = (|00\rangle + |11\rangle)/\sqrt{2}$. Alice measures in the $Z$ basis (setting $a=0$) or the $X$ basis (setting $a=1$). Bob always measures $Z$. Quantum mechanics predicts $P(b=1\mid a) = 1/2$ for both settings. We check the underlying statement, that Bob's reduced state is $I/2$ for any operation by Alice, numerically for 50 Haar-random unitaries on Alice's qubit.
+
+On hardware the two qubits share a chip, control lines and a readout chain, and the pulse that implements Alice's basis change can disturb Bob's qubit. A setting-dependent disturbance of this kind produces a setting-dependent marginal, which is precisely the signature of signalling. We model two mechanisms.
+
+The first is amplitude damping of strength $\gamma$ on Bob's qubit, applied only when $a = 1$. It moves Bob's marginal from $1/2$ to $(1-\gamma)/2$, a shift of $\Delta = \gamma/2$.
+
+The second is a symmetric readout flip on Bob with a probability that depends on Alice's setting. This one is invisible as long as Bob's true marginal is exactly $1/2$, because a symmetric flip maps a uniform distribution to itself. It shows up only in combination with something that first moves the marginal. A null result in this test therefore does not certify the readout chain.
+
+The test statistic is the two-proportion $z$ for $P(b=1\mid a=1) - P(b=1\mid a=0)$ with pooled variance. For a marginal shift $\Delta$ around $p$, the number of runs per setting at which the expected $z$ reaches a value $z_0$ is
+
+$$n = 2p(1-p)\,(z_0/\Delta)^2 .$$
+
+The Bell-pair circuit is run on both simulator configurations with 100,000 shots per setting. Separately, the crosstalk model is sampled directly: for each value of $\gamma$ and each sample size we draw 400 simulated experiments and record the median $|z|$.
+
+### 4.3 The retro-signal protocol
+
+The protocol has five steps (Diagram 2).
+
+1. The receiver records a guess $g \in \{0,1\}$ and publishes the commitment $h = \text{SHA-256}(\text{salt}\,\Vert\,g)$ with a fresh random salt.
+2. The receiver emits an ordinary trigger signal, travelling at or below the speed of light.
+3. The sender draws the QRNG bit $b$ only after the trigger has arrived.
+4. The receiver reveals $(\mathrm{salt}, g)$, and anyone can check it against $h$.
+5. Hits ($g = b$) are scored with an exact one-sided binomial test against $p = 1/2$.
+
+```mermaid
+sequenceDiagram
+    participant R as Receiver
+    participant T as Trigger line
+    participant S as Sender / QRNG
+    participant L as Public ledger
+    R->>L: commit hash SHA-256(salt ‖ guess)
+    R->>T: emit trigger
+    T->>S: trigger arrives (at or below c)
+    S->>S: draw QRNG bit
+    S->>L: publish bit
+    R->>L: reveal salt and guess
+    L->>L: verify commitment and event order, score hit or miss
+```
+
+**Diagram 2.** One trial of the protocol. The sender's draw is causally downstream of the trigger, and the trigger is downstream of the commitment.
+
+The trigger is what fixes the causal order. The draw is in the causal future of the trigger's arrival, which is in the causal future of its emission, which follows the commitment on the receiver's worldline. The draw therefore lies in the timelike future of the commitment in every inertial frame, and this holds without any appeal to synchronised clocks. Designs that rely on timestamps to establish that one event preceded another inherit every error in the timing chain. This one does not.
+
+The protocol is agnostic about how the receiver arrives at the guess. Whatever device or procedure is claimed to have access to the future bit takes the receiver's place; the commitment prevents the guess from being altered afterwards, and the trigger prevents the bit from existing beforehand.
+
+Everything that affects the analysis is fixed in a pre-registration record whose hash is published before data are taken: the number of trials $N$, the threshold (5σ, one-sided), the test, and the stopping rule, which is fixed $N$ with no interim looks. Trials with a commitment that fails verification or with events in the wrong order are excluded and counted. If the number of valid trials then differs from the pre-registered $N$, the analysis raises an error and returns no result. The alternative, quietly scoring whatever is left, would turn an exclusion rule into a degree of freedom.
+
+For a true hit rate of $1/2 + \varepsilon$, the expected $z$ after $N$ trials is $2\varepsilon\sqrt{N}$, so the number of trials at which the expected $z$ reaches 5 is $(5/2\varepsilon)^2$. Power is computed in the normal approximation.
+
+The pipeline is validated in simulation by four checks: campaigns generated under the null are not significant; a campaign with an injected leak (hit rate $1/2 + 0.05$, $N = 5000$, expected $z \approx 7$) is detected; a reveal that has been altered after commitment fails verification; and a trial whose events are out of order is rejected and blocks scoring. The injected leak stands for any unmodelled information path, such as a timing side channel, a shared seed or an analysis error.
+
+### 4.4 Software and reproducibility
+
+The exact models are written in Python with NumPy and SciPy. The circuits use Qiskit 2.x and Qiskit Aer [33]. All random seeds are fixed, including the simulator and transpiler seeds. Running `python scripts/make_figures.py` regenerates every figure and every number in `results/results.json`; the values quoted in Section 5 are taken from that file. The package has 50 unit tests, which cover the closed forms of Section 4.1 against the numerical models, the no-signalling property, the crosstalk model, and the protocol checks listed above.
+
+## 5. Results
+
+### 5.1 P-CTC and D-CTC predictions
+
+![P-CTC and D-CTC predictions for the grandfather family](../figures/fig1_pctc_vs_dctc.png)
+
+**Figure 1.** (a) Probability that the fair coin reads 1, conditioned on a consistent loop, as a function of paradox strength $\varphi$: exact P-CTC and D-CTC predictions, and the P-CTC circuit on the noiseless simulator and under the IBM noise model. (b) Post-selection success probability for the same runs.
+
+![Circuit for the post-selected CTC](../figures/fig2_pctc_circuit.png)
+
+**Figure 2.** The three-qubit P-CTC circuit at $\theta = \pi/2$, $\varphi = \pi$. The qubit `cr` is the chronology-respecting coin, `ctc` is the qubit sent around the loop and `anc` is its Bell partner. Runs are kept when both `bell` bits read 0.
+
+The noiseless circuit follows the closed form at every $\varphi$ (Figure 1). At $\varphi = \pi$ it gives $P(1) = 0.000$ with $p_{\mathrm{succ}} = 0.500$. Under the noise model the same point gives $P(1) = 0.048$ and $p_{\mathrm{succ}} = 0.476$. This is also where the noisy $P(1)$ departs most from theory; the largest absolute deviation over the nine values of $\varphi$ is 0.048. The direction is as expected: when the ideal conditional probability is zero, any gate or readout error that lets a wrong run through the post-selection can only raise it. The success probability under noise lies below the ideal curve at small $\varphi$, where the ideal value is 1 and errors in the Bell measurement can only remove runs.
+
+The D-CTC prediction is $P(1) = 0.5$ for all $\varphi$. On this family the two models are separated by the full range of the observable at $\varphi = \pi$, so an experiment that realised a physical CTC with this interaction would distinguish them easily. No such experiment is available. What the circuit realises is the P-CTC statistics by post-selection.
+
+Before post-selection the coin's marginal is $1/2$ for every $\varphi$, as no-signalling requires. The correlation appears only in the subset of runs selected by an outcome obtained after the interaction. Nothing recorded before the Bell measurement carries information about later choices, and the half of the data discarded at $\varphi = \pi$ is the price of the appearance that it does.
+
+### 5.2 No-signalling and crosstalk
+
+![No-signalling test with injected crosstalk](../figures/fig3_nosignal_crosstalk.png)
+
+**Figure 3.** (a) Median $|z|$ over 400 simulated experiments as a function of runs per setting, for no crosstalk and for amplitude-damping crosstalk of strength $\gamma = 10^{-3}$ and $10^{-2}$. Dashed lines show the expected scaling; the horizontal line marks 5σ. (b) Bob's marginal $P(b=1)$ with ±1 standard error for both of Alice's settings, on the noiseless simulator and under the IBM noise model, with 100,000 shots per setting.
+
+On the noiseless simulator Bob's marginal is 0.4985 when Alice measures $Z$ and 0.4988 when she measures $X$, giving $z = 0.12$. Under the IBM noise model the values are 0.4994 and 0.4971, giving $z = -1.02$. Neither is significant, and both are consistent with no dependence on Alice's setting.
+
+The noise-model result needs a qualification. The vendor noise model contains no correlated crosstalk between Alice's control pulse and Bob's qubit, so it cannot produce the artefact this test is designed to catch. Real hardware may.
+
+The injected-crosstalk simulation shows how the artefact would look (Figure 3a). With $\Delta = \gamma/2$ and $p = 1/2$, the runs per setting for an expected $z$ of 5 are $5\times10^{5}$ for $\gamma = 10^{-2}$, $5\times10^{7}$ for $\gamma = 10^{-3}$ and $5\times10^{9}$ for $\gamma = 10^{-4}$. Below these sample sizes the crosstalk is hidden in shot noise and the test passes. Above them a perfectly ordinary instrumental effect crosses a discovery threshold. A no-signalling test on a single chip is therefore only as good as its independent characterisation of crosstalk, and a small experiment that finds no violation has not shown that a large one would not.
+
+### 5.3 Protocol validation and design numbers
+
+![Power and trials per bit for the protocol](../figures/fig4_protocol_power.png)
+
+**Figure 4.** (a) Probability that a pre-registered one-sided 5σ test is passed, as a function of the true hit-rate excess $\varepsilon$, for $N = 10^4$, $10^6$ and $10^8$ trials. (b) Trials needed for an expected $z$ of 5 as a function of $\varepsilon$, with the number of trials collected in one second and in one year at 1 GHz.
+
+The four validation checks of Section 4.3 pass: null campaigns are not significant, the injected leak at $N = 5000$ is detected, the tampered reveal fails verification, and the out-of-order trial is rejected and prevents the campaign from being scored.
+
+The one-sided 5σ threshold corresponds to $p = 2.87\times10^{-7}$. The number of trials for an expected $z$ of 5 is $6.25\times10^{6}$ at $\varepsilon = 10^{-3}$, $6.25\times10^{12}$ at $\varepsilon = 10^{-6}$ and $6.25\times10^{18}$ at $\varepsilon = 10^{-9}$. The last figure is about 200 years of continuous operation at 1 GHz. At $N = 10^{6}$ the power is 0.0013 for $\varepsilon = 10^{-3}$, 0.50 for $\varepsilon = 2.5\times10^{-3}$ and effectively 1 for $\varepsilon = 5\times10^{-3}$ (Figure 4a). The transition from undetectable to certain occupies about a factor of five in $\varepsilon$, so a campaign of given size probes a sharply defined effect size and little below it.
+
+### 5.4 Optional stopping
+
+![False-positive inflation from optional stopping](../figures/fig5_optional_stopping.png)
+
+**Figure 5.** Ratio of the realised false-positive rate to the nominal rate when null data are inspected at $k$ equally spaced interim looks and the experiment stops at the first crossing, for nominal thresholds of $p = 0.05$ and $p = 1.35\times10^{-3}$.
+
+We simulated 40,000 campaigns of 2,000 fair coin flips each, with no effect of any kind. An analyst inspects the running $z$ at $k$ equally spaced points and stops the first time it exceeds the threshold. Table 1 gives the fraction of campaigns that are declared significant.
+
+**Table 1.** False-positive rate under optional stopping on null data.
+
+| Looks $k$ | 1 | 2 | 5 | 10 | 20 | 50 | 100 |
+|---|---|---|---|---|---|---|---|
+| Nominal $p = 0.05$ (1.645σ) | 0.050 | 0.078 | 0.133 | 0.169 | 0.214 | 0.261 | 0.311 |
+| Nominal $p = 1.35\times10^{-3}$ (3σ) | 0.0012 | 0.0026 | 0.0051 | 0.0067 | 0.0102 | 0.0130 | 0.0184 |
+
+With a single look the simulated rates agree with the nominal ones. With 100 looks, a nominal 5% test rejects the null in 31% of campaigns, and a nominal 3σ test does so at about 13.6 times its stated rate. The inflation is relatively worse at the stricter threshold. The effect has been understood since at least Armitage, McPherson and Rowe [31], and Simmons, Nelson and Simonsohn [30] showed how it combines with other undisclosed analytic choices to make almost any result obtainable. It is one plausible contributor to reports of anomalous anticipation that later fail to replicate [28, 29]. This is the reason the protocol fixes $N$ in advance and refuses to score a campaign of any other length.
+
+## 6. Discussion
+
+The simulations show three things. The P-CTC and D-CTC models are distinguishable on a simple circuit family, and the P-CTC statistics are reproduced by a three-qubit post-selected circuit with a largest deviation in $P(1)$ of 0.048 under the noise model. A no-signalling test passes on both simulators, and it would be failed by an instrumental effect of plausible size at sample sizes that are easily reached. An analysis pipeline for a trigger-ordered prediction experiment behaves correctly on null data, on data with a known leak and on malformed data.
+
+They do not show anything about retrocausality. A simulator obeys the theory it is built from, and that theory is no-signalling. The P-CTC circuit is ordinary quantum mechanics with a conditional discard; that its conditional statistics match those the model assigns to a real closed timelike curve is a statement about the model.
+
+It is worth being explicit about what a positive result from the protocol would have to survive. It would need the trigger-ordered design, so that the claim does not rest on clock synchronisation. It would need a full accounting of attempts, including every campaign that was started and abandoned, since unreported campaigns are optional stopping at one remove. It would need an audit of timing and leakage paths between sender and receiver, of the QRNG and of the commitment procedure. And it would need replication by an independent group with independent hardware.
+
+Even then a single crossing would not be decisive. The pre-registered threshold corresponds to $p \approx 2.9\times10^{-7}$, which is comparable to the prior probability one might reasonably assign to the effect existing at all (Appendix A gives about $2\times10^{-6}$ for the most generous reading). With a prior of that size, a result at this threshold moves the odds to a few to one at best, and that is before the probability of an unrecognised artefact is included. Experience suggests the artefact term dominates. In 2011 the OPERA collaboration reported neutrinos arriving earlier than light would [32]; the anomaly was traced to a faulty optical fibre connection in the timing chain. Statistical significance measures the size of an effect relative to noise. It says nothing about the cause.
+
+For this reason we regard the controls as the main output of the work.
+
+## 7. Limitations
+
+No hardware runs have been performed. All circuit results come from simulators, one noiseless and one with a vendor noise model.
+
+The noise model has no correlated crosstalk. As discussed in Section 5.2, it cannot reveal the artefact that the no-signalling test targets, and the crosstalk model we add is a two-parameter caricature of mechanisms that on real devices are frequency-, layout- and time-dependent.
+
+The D-CTC fixed point is not unique in this family, and the maximum-entropy choice is a prescription. For the quantity we report this matters less than it might: the coin acts only as a control, so its populations are unchanged by the interaction whichever fixed point is taken, although its coherence is not.
+
+The QRNG in the protocol simulation is a pseudorandom generator. This is adequate for validating the analysis and irrelevant to the physics, but it means the simulation does not exercise any failure mode of a real QRNG, such as bias, memory or detector-dependent timing.
+
+The power calculations use the normal approximation and assume independent trials. The credences in Appendix A are subjective.
+
+## 8. Conclusion
+
+We asked what would have to be true for a recorded bit to predict a later quantum random bit. One of linearity, the Born rule, quantum equilibrium, chronology protection or definite causal order would have to fail, and none of these failures has been observed. We built and validated the pieces that a test would need: a circuit family that separates the two standard CTC models, a no-signalling test that accounts for crosstalk, and a protocol whose causal order is enforced by a trigger and whose analysis is fixed in advance. We report no retrocausal effect.
+
+The next steps are experimental and modest. They are to run the P-CTC and no-signalling circuits on IBM hardware with spatially separated qubits and randomised qubit assignment; to characterise crosstalk explicitly and compare it with the model; to measure the Sorkin parameter for multi-path interference on qutrits; to add a quantum-switch simulation; and to carry out a real two-laboratory, trigger-ordered run of the protocol. We expect null results from all of them, and the tools are intended to make those null results informative.
+
+## Acknowledgements
+
+Code, figures and text were prepared with the assistance of AI tools; the author takes responsibility for the content.
+
+## References
+
+1. G. C. Ghirardi, A. Rimini and T. Weber, "A general argument against superluminal transmission through the quantum mechanical measurement process," *Lett. Nuovo Cimento* **27**, 293 (1980).
+2. S. Weinberg, "Testing quantum mechanics," *Ann. Phys.* **194**, 336 (1989).
+3. N. Gisin, "Weinberg's non-linear quantum mechanics and supraluminal communications," *Phys. Lett. A* **143**, 1 (1990).
+4. J. Polchinski, "Weinberg's nonlinear quantum mechanics and the Einstein-Podolsky-Rosen paradox," *Phys. Rev. Lett.* **66**, 397 (1991).
+5. J. J. Bollinger, D. J. Heinzen, W. M. Itano, S. L. Gilbert and D. J. Wineland, "Test of the linearity of quantum mechanics by rf spectroscopy of the $^9$Be$^+$ ground state," *Phys. Rev. Lett.* **63**, 1031 (1989).
+6. R. D. Sorkin, "Quantum mechanics as quantum measure theory," *Mod. Phys. Lett. A* **9**, 3119 (1994).
+7. U. Sinha, C. Couteau, T. Jennewein, R. Laflamme and G. Weihs, "Ruling out multi-order interference in quantum mechanics," *Science* **329**, 418 (2010).
+8. A. Valentini, "Signal-locality, uncertainty, and the subquantum H-theorem. II," *Phys. Lett. A* **158**, 1 (1991).
+9. M. S. Morris, K. S. Thorne and U. Yurtsever, "Wormholes, time machines, and the weak energy condition," *Phys. Rev. Lett.* **61**, 1446 (1988).
+10. L. H. Ford and T. A. Roman, "Quantum field theory constrains traversable wormhole geometries," *Phys. Rev. D* **53**, 5496 (1996).
+11. S.-W. Kim and K. S. Thorne, "Do vacuum fluctuations prevent the creation of closed timelike curves?" *Phys. Rev. D* **43**, 3929 (1991).
+12. S. W. Hawking, "Chronology protection conjecture," *Phys. Rev. D* **46**, 603 (1992).
+13. P. Gao, D. L. Jafferis and A. C. Wall, "Traversable wormholes via a double trace deformation," *J. High Energy Phys.* **12** (2017) 151.
+14. J. Maldacena, A. Milekhin and F. Popov, "Traversable wormholes in four dimensions," arXiv:1807.04726 (2018).
+15. J. Friedman, M. S. Morris, I. D. Novikov, F. Echeverria, G. Klinkhammer, K. S. Thorne and U. Yurtsever, "Cauchy problem in spacetimes with closed timelike curves," *Phys. Rev. D* **42**, 1915 (1990).
+16. G. Chiribella, G. M. D'Ariano, P. Perinotti and B. Valiron, "Quantum computations without definite causal structure," *Phys. Rev. A* **88**, 022318 (2013).
+17. L. M. Procopio *et al.*, "Experimental superposition of orders of quantum gates," *Nat. Commun.* **6**, 7913 (2015).
+18. O. Oreshkov, F. Costa and Č. Brukner, "Quantum correlations with no causal order," *Nat. Commun.* **3**, 1092 (2012).
+19. S. Bose *et al.*, "Spin entanglement witness for quantum gravity," *Phys. Rev. Lett.* **119**, 240401 (2017).
+20. C. Marletto and V. Vedral, "Gravitationally induced entanglement between two massive particles is sufficient evidence of quantum effects in gravity," *Phys. Rev. Lett.* **119**, 240402 (2017).
+21. E. Poisson and W. Israel, "Internal structure of black holes," *Phys. Rev. D* **41**, 1796 (1990).
+22. D. Deutsch, "Quantum mechanics near closed timelike lines," *Phys. Rev. D* **44**, 3197 (1991).
+23. S. Lloyd *et al.*, "Closed timelike curves via postselection: theory and experimental test of consistency," *Phys. Rev. Lett.* **106**, 040403 (2011).
+24. S. Aaronson and J. Watrous, "Closed timelike curves make quantum and classical computing equivalent," *Proc. R. Soc. A* **465**, 631 (2009).
+25. M. Ringbauer, M. A. Broome, C. R. Myers, A. G. White and T. C. Ralph, "Experimental simulation of closed timelike curves," *Nat. Commun.* **5**, 4145 (2014).
+26. D. Jafferis *et al.*, "Traversable wormhole dynamics on a quantum processor," *Nature* **612**, 51 (2022).
+27. B. Kobrin, T. Schuster and N. Y. Yao, "Comment on 'Traversable wormhole dynamics on a quantum processor'," arXiv:2302.07897 (2023).
+28. D. J. Bem, "Feeling the future: experimental evidence for anomalous retroactive influences on cognition and affect," *J. Pers. Soc. Psychol.* **100**, 407 (2011).
+29. S. J. Ritchie, R. Wiseman and C. C. French, "Failing the future: three unsuccessful attempts to replicate Bem's 'retroactive facilitation of recall' effect," *PLoS ONE* **7**, e33423 (2012).
+30. J. P. Simmons, L. D. Nelson and U. Simonsohn, "False-positive psychology: undisclosed flexibility in data collection and analysis allows presenting anything as significant," *Psychol. Sci.* **22**, 1359 (2011).
+31. P. Armitage, C. K. McPherson and B. C. Rowe, "Repeated significance tests on accumulating data," *J. R. Stat. Soc. A* **132**, 235 (1969).
+32. OPERA Collaboration (T. Adam *et al.*), "Measurement of the neutrino velocity with the OPERA detector in the CNGS beam," arXiv:1109.4897 (2011); revised version *J. High Energy Phys.* **10** (2012) 093.
+33. A. Javadi-Abhari *et al.*, "Quantum computing with Qiskit," arXiv:2405.08810 (2024).
+
+## Appendix A. Order-of-magnitude credences
+
+The table below records subjective planning priors. They were elicited while the project was being planned, partly through consultation with a large language model, in order to decide how much effort each route deserved. They are not results of this work, they are not derived from the simulations, and each is uncertain by orders of magnitude. We include them because the argument in Section 6 about the weight of a 5σ result needs some prior to be on the table, and it is better to show the one that was used than to leave it implicit.
+
+Each entry is a rough probability that the route yields a usable signal into the receiver's own past: that physics permits it at all, and that it is demonstrated within 10 years, within 100 years, or ever.
+
+| Route | Physics permits | Within 10 yr | Within 100 yr | Ever |
+|---|---|---|---|---|
+| A. No-signalling breakdown | $10^{-5}$ | $10^{-9}$ | $10^{-7}$ | $10^{-6}$ |
+| B. Wormhole CTC | $10^{-4}$ | $<10^{-12}$ | $10^{-10}$ | $10^{-6}$ |
+| C. Quantum gravity / causal order | $10^{-6}$ | $10^{-10}$ | $10^{-8}$ | $10^{-7}$ |
+| D. Simulated P-CTC | 0 | 0 | 0 | 0 |
+
+The zeros in row D are structural and are the only entries held with confidence: post-selection carries no information before the later outcome is known, so a simulated P-CTC cannot signal to the past whatever else is true. The combined "ever" figure for routes A to C is about $2\times10^{-6}$.
+
+## Appendix B. Pre-registration template
+
+A template for the pre-registration record, with the fields used by the analysis code (number of trials, threshold, test, stopping rule and free-text notes) and the procedure for publishing its hash before data collection, is given in [`docs/protocol.md`](../docs/protocol.md).
