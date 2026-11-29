@@ -279,13 +279,19 @@ def fig_protocol() -> None:
     ax1.legend(loc="upper left", fontsize=8)
 
     eps = np.logspace(-9, -1, 100)
-    tpb = [protocol.trials_per_bit(e) for e in eps]
-    ax2.plot(eps, tpb, color=BLUE)
+    ax2.plot(eps, [protocol.trials_for_power(e, 0.8) for e in eps], color=BLUE, label="80% power")
+    ax2.plot(
+        eps,
+        [protocol.trials_for_expected_z(e) for e in eps],
+        color=AQUA,
+        label=r"50% power (expected $z=5$)",
+    )
     ax2.set_xscale("log")
     ax2.set_yscale("log")
     ax2.set_xlabel(r"hit-rate excess $\varepsilon$")
-    ax2.set_ylabel(r"trials for expected $z=5$")
-    ax2.set_title("(b) Trials needed per reliable bit")
+    ax2.set_ylabel(r"trials for a one-sided $5\sigma$ test")
+    ax2.set_title("(b) Trials needed to detect an excess")
+    ax2.legend(loc="lower left", fontsize=8)
     for rate, label in ((1e9, "1 s at 1 GHz"), (3.15e16, "1 yr at 1 GHz")):
         ax2.axhline(rate, color=INK2, lw=1, ls=":")
         ax2.text(1.5e-3, rate * 2.2, label, color=INK2, fontsize=8)
@@ -294,7 +300,12 @@ def fig_protocol() -> None:
 
     results["protocol"] = {
         "five_sigma_one_sided_p": protocol.sigma_to_p(5.0),
-        "trials_per_bit": {f"eps={e:g}": protocol.trials_per_bit(e) for e in (1e-3, 1e-6, 1e-9)},
+        "trials_50pct_power": {
+            f"eps={e:g}": protocol.trials_for_expected_z(e) for e in (1e-3, 1e-6, 1e-9)
+        },
+        "trials_80pct_power": {
+            f"eps={e:g}": protocol.trials_for_power(e, 0.8) for e in (1e-3, 1e-6, 1e-9)
+        },
         "power_at_N1e6": {f"eps={e:g}": protocol.power(10**6, e) for e in (1e-3, 2.5e-3, 5e-3)},
     }
 
@@ -349,6 +360,12 @@ def fig_stopping() -> None:
         "looks": looks,
         "fpr_1.645sigma": series[1.645],
         "fpr_3sigma": series[3.0],
+        "mc_standard_error_at_100_looks": {
+            "1.645sigma": float(
+                np.sqrt(series[1.645][-1] * (1 - series[1.645][-1]) / (chunk * chunks))
+            ),
+            "3sigma": float(np.sqrt(series[3.0][-1] * (1 - series[3.0][-1]) / (chunk * chunks))),
+        },
     }
 
 
