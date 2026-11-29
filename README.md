@@ -12,7 +12,7 @@ Nothing in this repository sends information to the past, and no simulation can.
 
 ## Key results
 
-**Two CTC models disagree on a simple circuit.** A quantum coin controls a rotation $R_x(\varphi)$ on a qubit that is sent around the loop; at $\varphi = \pi$ this is the grandfather paradox. The post-selected model (P-CTC, Lloyd et al. 2011) forces a nominally fair coin to read 0, at the cost of discarding half the runs. The Deutsch model (D-CTC) leaves the coin at 1/2 for every $\varphi$. A three-qubit circuit run on Qiskit Aer reproduces the P-CTC curve: at $\varphi = \pi$ the noiseless simulator gives $P(1) = 0.000$ with success probability 0.500, and the calibrated noise model of a 127-qubit IBM Eagle snapshot gives $P(1) = 0.048$ with success probability 0.476.
+**Two CTC models disagree on a simple circuit.** A quantum coin controls a rotation $R_x(\varphi)$ on a qubit that is sent around the loop; at $\varphi = \pi$ this is the grandfather paradox. The construction and its post-selected statistics are known (Lloyd et al. 2011; Devin 2014); what the repository adds is a side-by-side comparison with the Deutsch model and a noisy simulation that can serve as a benchmark. The post-selected model (P-CTC, Lloyd et al. 2011) forces a nominally fair coin to read 0, at the cost of discarding half the runs. The Deutsch model (D-CTC) leaves the coin at 1/2 for every $\varphi$. A three-qubit circuit run on Qiskit Aer reproduces the P-CTC curve: at $\varphi = \pi$ the noiseless simulator gives $P(1) = 0.000$ with success probability 0.500, and the calibrated noise model of a 127-qubit IBM Eagle snapshot gives $P(1) = 0.048$ with success probability 0.476.
 
 ![P-CTC and D-CTC predictions for the grandfather family](figures/fig1_pctc_vs_dctc.png)
 
