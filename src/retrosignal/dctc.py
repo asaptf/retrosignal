@@ -6,9 +6,12 @@ must be a fixed point of
     tau = Tr_CR[ U (rho (x) tau) U^dagger ],
 
 and the CR output is ``Tr_CTC[ U (rho (x) tau) U^dagger ]``. Fixed points
-always exist but need not be unique; we use Deutsch's maximum-entropy
-prescription in its common computational form: the Cesaro (time-averaged)
-limit of the iteration started from the maximally mixed state.
+always exist but need not be unique. We take the Cesaro (time-averaged)
+limit of the iteration started from the maximally mixed state. This is *not*
+in general the maximum-entropy fixed point Deutsch proposed, but whenever the
+loop channel is unital (as for every controlled unitary, including the
+grandfather family used here) the maximally mixed state is itself a fixed
+point, the iteration never leaves it, and the two prescriptions coincide.
 
 Unlike P-CTCs, D-CTCs never post-select, so they assign probability one to
 every run. The two models make different predictions for the same circuit,
