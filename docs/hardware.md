@@ -31,17 +31,26 @@ spending device time. It takes a few seconds.
 python scripts/run_ibm.py --backend least_busy --shots 20000
 ```
 
-One job is submitted, containing:
+Two jobs are submitted (a Sampler job needs one shot count per job):
 
 | Circuits | Purpose |
 |---|---|
 | 9 × P-CTC grandfather circuit, θ = π/2, φ ∈ [0, π] | compare post-selected statistics with Figure 1 |
-| 2 × no-signalling circuit on an **adjacent** qubit pair | where control-line crosstalk is largest |
-| 2 × no-signalling circuit on a pair **5 hops apart** | crosstalk control; the pair is chosen at random |
+| no-signalling circuit, both settings, on a random **adjacent** pair | where control-line crosstalk is largest |
+| no-signalling circuit, both settings, at the two ends of a random **5-hop path** | crosstalk control |
 
-The two layouts are compiled in random order. The output goes to
-`results/hardware/<backend>-<UTC timestamp>.json` with the backend name and
-job ID, so the raw data can be retrieved from IBM later.
+For the far pair the Bell pair is made at one end and Bob's half is moved
+along the path with explicit SWAP gates, so the transpiler has nothing to
+route. The script then checks which physical qubits are actually measured and
+stops if they differ from the intended ends: without this check, routing once
+moved a nominally distant pair's measurements onto neighbouring qubits. Both
+settings of a pair use the same layout, and the shots are split into blocks
+(`--blocks`, default 10) submitted in random order, so slow drifts do not
+line up with the setting.
+
+The output goes to `results/hardware/<backend>-<UTC timestamp>.json` with the
+backend name, both job IDs, the measured physical qubits and the block order,
+so the raw data can be retrieved from IBM later.
 
 ## 4. What to record alongside the data
 
@@ -53,8 +62,11 @@ job ID, so the raw data can be retrieved from IBM later.
 
 ## 5. Reading the no-signalling result
 
-A significant `z` on the adjacent pair and none on the far pair points to
-crosstalk, not physics. A significant `z` on both needs a careful look at the
+The script reports `z` for each pair and the setting-by-layout interaction
+`layout_interaction_z`, the difference between the two pairs' setting effects
+divided by its standard error. "Significant on the adjacent pair, not on the
+far one" is not by itself evidence of a difference; the interaction is. A
+setting effect that depends on the layout points to crosstalk, not physics. A significant `z` on both needs a careful look at the
 readout chain before anything else: a symmetric readout flip is invisible at a
 marginal of exactly 1/2 but not once something else has moved the marginal
 (`src/retrosignal/nosignal.py`). Fix the number of shots **before** looking at

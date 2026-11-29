@@ -2,7 +2,7 @@
 
 Simulations and a pre-registered protocol for testing claims of retrocausal signalling.
 
-The question is whether a receiver can record a bit that predicts a bit chosen later, in the receiver's timelike future, by a quantum random number generator. Known physics says no: the no-signalling theorem, relativistic causality and the thermodynamic arrow of records each forbid it independently. This repository takes the question seriously enough to state what would have to be true for the answer to be yes, and provides the tools that would test such a claim: exact models and circuits for two quantum models of closed timelike curves, a no-signalling test that accounts for crosstalk, and a commit, trigger and reveal protocol with a fixed, pre-registered analysis. The headline result is a null one. No retrocausal effect is reported, none is expected from simulation, and the analysis pipeline has been validated against null data, injected leaks and malformed records.
+The question is whether a receiver can record a bit that predicts a bit chosen later, in the receiver's timelike future, by a quantum random number generator. Known physics says no: the no-signalling theorem, relativistic causality and the thermodynamic arrow of records each forbid it independently. This repository takes the question seriously enough to state what would have to be true for the answer to be yes, and provides the tools that would test such a claim: exact models and circuits for two quantum models of closed timelike curves, a no-signalling test that accounts for crosstalk, and a commit, trigger and reveal protocol with a fixed, pre-registered analysis. The headline result is a null one. No retrocausal effect is reported, none is expected from simulation, and the analysis pipeline has been validated against null data, an injected forward leak, matched biases of the two random sources, selectively invalidated attempts and malformed records.
 
 The full write-up is in [paper/paper.md](paper/paper.md).
 
@@ -20,7 +20,7 @@ Nothing in this repository sends information to the past, and no simulation can.
 
 ![No-signalling test with injected crosstalk](figures/fig3_nosignal_crosstalk.png)
 
-**The protocol's analysis behaves as designed.** The receiver commits to a guess with SHA-256, then emits a trigger; the sender draws the random bit only after the trigger arrives, so the draw is in the timelike future of the commitment in every frame without relying on clocks. The analysis is an exact one-sided binomial test at a pre-registered $N$ and 5σ threshold, with no interim looks. It ignores nothing silently: trials with broken commitments or wrong event order are excluded and counted, and if the valid count differs from the pre-registered $N$ the analysis refuses to run. Detecting a hit-rate excess of $10^{-3}$ takes about $6\times10^{6}$ trials; an excess of $10^{-9}$ would take about 200 years at 1 GHz.
+**The protocol's analysis behaves as designed.** The receiver commits to a guess with SHA-256, then emits a content-free trigger at a scheduled time; the sender draws the random bit only after the trigger arrives, so the draw is in the timelike future of the commitment in every frame without relying on clocks. Because the trigger is itself a path from receiver to sender, it must carry nothing about the guess. The analysis is a one-sided Fisher exact test of association between guess and bit at a pre-registered $N$ and 5σ threshold, with no interim looks: two random sources biased the same way give more than half hits with no association, which fools a plain hit-rate test but not this one. Every scheduled attempt is scored; invalid ones count as misses, so discarding inconvenient attempts cannot help. A hit-rate excess of $10^{-3}$ needs about $8.5\times10^{6}$ trials for 80% power; an excess of $10^{-9}$ would take about 200 years at 1 GHz for even 50%.
 
 **Peeking at the data inflates false positives.** On pure noise, checking significance at 100 interim points and stopping at the first crossing turns a nominal 5% test into a 31% one, and a nominal 3σ test into one that fires about 13.6 times too often. This is why $N$ is fixed in advance.
 
@@ -62,7 +62,7 @@ tests/            unit tests
 
 ## Running on IBM hardware
 
-The circuits in `circuits.py` are the ones that would be submitted to a device. See [docs/hardware.md](docs/hardware.md) for account setup, qubit selection and what to record. A hardware run is expected to give a null result; the point of doing it is to measure real crosstalk, which the simulators cannot.
+The circuits in `circuits.py` are the ones that would be submitted to a device. See [docs/hardware.md](docs/hardware.md) for account setup, qubit selection and what to record. `python scripts/run_ibm.py --fake` runs the same job locally on a noise model first. A hardware run is expected to give a null result; the point of doing it is to measure real crosstalk, which the simulators cannot.
 
 ## Paper
 
