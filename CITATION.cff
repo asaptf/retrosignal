@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "If you use this software or its results, please cite it as below."
+title: "retrosignal: testing retrocausal signalling claims with post-selected closed timelike curves, crosstalk-aware no-signalling tests and a pre-registered commit-reveal protocol"
+type: software
+authors:
+  - family-names: Sapunov
+    given-names: Andrey
+version: 0.1.0
+date-released: 2026-11-29
+license: MIT
+keywords:
+  - quantum foundations
+  - no-signalling
+  - closed timelike curves
+  - pre-registration
+  - qiskit

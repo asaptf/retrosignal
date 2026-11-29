@@ -1,0 +1,77 @@
+# retrosignal
+
+Simulations and a pre-registered protocol for testing claims of retrocausal signalling.
+
+The question is whether a receiver can record a bit that predicts a bit chosen later, in the receiver's timelike future, by a quantum random number generator. Known physics says no: the no-signalling theorem, relativistic causality and the thermodynamic arrow of records each forbid it independently. This repository takes the question seriously enough to state what would have to be true for the answer to be yes, and provides the tools that would test such a claim: exact models and circuits for two quantum models of closed timelike curves, a no-signalling test that accounts for crosstalk, and a commit, trigger and reveal protocol with a fixed, pre-registered analysis. The headline result is a null one. No retrocausal effect is reported, none is expected from simulation, and the analysis pipeline has been validated against null data, injected leaks and malformed records.
+
+The full write-up is in [paper/paper.md](paper/paper.md).
+
+## Scope
+
+Nothing in this repository sends information to the past, and no simulation can. The "closed timelike curve" circuits reproduce the statistics of the post-selected CTC model by discarding runs after the fact. Before post-selection the data carry no information about later choices. All numbers here come from simulators; there are no hardware data yet.
+
+## Key results
+
+**Two CTC models disagree on a simple circuit.** A quantum coin controls a rotation $R_x(\varphi)$ on a qubit that is sent around the loop; at $\varphi = \pi$ this is the grandfather paradox. The post-selected model (P-CTC, Lloyd et al. 2011) forces a nominally fair coin to read 0, at the cost of discarding half the runs. The Deutsch model (D-CTC) leaves the coin at 1/2 for every $\varphi$. A three-qubit circuit run on Qiskit Aer reproduces the P-CTC curve: at $\varphi = \pi$ the noiseless simulator gives $P(1) = 0.000$ with success probability 0.500, and the calibrated noise model of a 127-qubit IBM Eagle snapshot gives $P(1) = 0.048$ with success probability 0.476.
+
+![P-CTC and D-CTC predictions for the grandfather family](figures/fig1_pctc_vs_dctc.png)
+
+**A no-signalling test passes, and crosstalk could make it fail.** On a Bell pair, Bob's marginal should not depend on whether Alice measures Z or X. With 100,000 shots per setting the simulators agree ($z = 0.12$ noiseless, $z = -1.02$ with the IBM noise model). The vendor noise model has no correlated crosstalk, though, so it cannot show the artefact that matters on a real chip. With crosstalk injected as amplitude damping of strength $\gamma$ on Bob's qubit when Alice changes basis, an ordinary instrumental effect reaches 5σ after $5\times10^{5}$ runs per setting for $\gamma = 10^{-2}$ and $5\times10^{7}$ for $\gamma = 10^{-3}$.
+
+![No-signalling test with injected crosstalk](figures/fig3_nosignal_crosstalk.png)
+
+**The protocol's analysis behaves as designed.** The receiver commits to a guess with SHA-256, then emits a trigger; the sender draws the random bit only after the trigger arrives, so the draw is in the timelike future of the commitment in every frame without relying on clocks. The analysis is an exact one-sided binomial test at a pre-registered $N$ and 5σ threshold, with no interim looks. It ignores nothing silently: trials with broken commitments or wrong event order are excluded and counted, and if the valid count differs from the pre-registered $N$ the analysis refuses to run. Detecting a hit-rate excess of $10^{-3}$ takes about $6\times10^{6}$ trials; an excess of $10^{-9}$ would take about 200 years at 1 GHz.
+
+**Peeking at the data inflates false positives.** On pure noise, checking significance at 100 interim points and stopping at the first crossing turns a nominal 5% test into a 31% one, and a nominal 3σ test into one that fires about 13.6 times too often. This is why $N$ is fixed in advance.
+
+## Quick start
+
+Python 3.11 or newer.
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+pip install -e ".[qiskit,figures,dev]"
+pytest
+python scripts/make_figures.py
+```
+
+The last command regenerates every figure in `figures/` and every number in `results/results.json`. All seeds are fixed, so the output is identical from run to run. The exact models need only NumPy and SciPy; the `qiskit` extra is required for the circuits and the noise model.
+
+## Repository layout
+
+```
+src/retrosignal/
+    linalg.py     small linear-algebra helpers (states, partial traces)
+    pctc.py       post-selected CTC model and the grandfather family
+    dctc.py       Deutsch CTC model, maximum-entropy fixed point
+    nosignal.py   Bell-pair no-signalling test with a crosstalk model
+    protocol.py   commit / trigger / reveal protocol, analysis, power
+    circuits.py   Qiskit circuits and Aer runners
+scripts/
+    make_figures.py   regenerates figures and results
+    check_results.py  compares a fresh results.json with the committed one (CI)
+    run_ibm.py        submits both experiments to IBM hardware or a local noise model
+figures/          the five figures used in the paper
+results/          results.json, every number quoted in the paper
+paper/            paper.md
+docs/protocol.md  the protocol and a pre-registration template
+docs/hardware.md  how to run the circuits on IBM hardware
+tests/            unit tests
+```
+
+## Running on IBM hardware
+
+The circuits in `circuits.py` are the ones that would be submitted to a device. See [docs/hardware.md](docs/hardware.md) for account setup, qubit selection and what to record. A hardware run is expected to give a null result; the point of doing it is to measure real crosstalk, which the simulators cannot.
+
+## Paper
+
+[paper/paper.md](paper/paper.md) contains the background, the survey of where a loophole could live, methods, results, limitations and references.
+
+## How to cite
+
+See [CITATION.cff](CITATION.cff).
+
+## License
+
+MIT.
