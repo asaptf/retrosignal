@@ -27,3 +27,12 @@ def test_nosignal_circuit_marginals_agree():
         p.append(ones / n)
     assert p[0] == pytest.approx(0.5, abs=0.01)
     assert p[1] == pytest.approx(p[0], abs=0.015)
+
+
+def test_chain_circuit_moves_bobs_half_and_keeps_correlations():
+    qc = circuits.nosignal_chain_circuit(0, 4)
+    counts = circuits.run(qc, 20_000, False, 3)
+    same = sum(n for k, n in counts.items() if k.split()[0] == k.split()[1])
+    assert same == sum(counts.values())  # Z-Z outcomes of |Phi+> always agree
+    n, ones = circuits.parse_nosignal(counts)
+    assert ones / n == pytest.approx(0.5, abs=0.015)

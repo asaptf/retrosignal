@@ -58,6 +58,33 @@ def nosignal_circuit(setting: int) -> QuantumCircuit:
     return qc
 
 
+def nosignal_chain_circuit(setting: int, hops: int) -> QuantumCircuit:
+    """Bell pair whose halves end ``hops`` positions apart on a line.
+
+    The pair is made on positions 0 and 1, then Bob's half is moved along the
+    line with nearest-neighbour SWAPs. Mapped onto a shortest path of physical
+    qubits (``initial_layout=path``), every two-qubit gate is native, so the
+    transpiler has nothing to route and Alice and Bob are measured at the two
+    ends of the path. Callers should still verify the measured qubits.
+    """
+    if hops < 1:
+        raise ValueError("hops must be >= 1")
+    q = QuantumRegister(hops + 1, "line")
+    ca = ClassicalRegister(1, "ca")
+    cb = ClassicalRegister(1, "cb")
+    qc = QuantumCircuit(q, ca, cb, name=f"nosignal_chain{hops}_a{setting}")
+    qc.h(q[0])
+    qc.cx(q[0], q[1])
+    for k in range(1, hops):
+        qc.swap(q[k], q[k + 1])
+    qc.barrier()
+    if setting == 1:
+        qc.h(q[0])
+    qc.measure(q[0], ca[0])
+    qc.measure(q[hops], cb[0])
+    return qc
+
+
 def simulator(noisy: bool, seed: int) -> AerSimulator:
     if not noisy:
         return AerSimulator(seed_simulator=seed)
