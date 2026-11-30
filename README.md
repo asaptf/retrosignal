@@ -8,7 +8,7 @@ The full write-up is in [paper/paper.md](paper/paper.md).
 
 ## Scope
 
-Nothing in this repository sends information to the past, and no simulation can. The "closed timelike curve" circuits reproduce the statistics of the post-selected CTC model by discarding runs after the fact. Before post-selection the data carry no information about later choices. All numbers here come from simulators; there are no hardware data yet.
+Nothing in this repository sends information to the past, and no simulation can. The "closed timelike curve" circuits reproduce the statistics of the post-selected CTC model by discarding runs after the fact. Before post-selection the data carry no information about later choices. Almost all numbers here come from simulators; the exception is one small, pre-registered hardware run described below. A measurement on a single chip cannot test communication with the past either: its two measurements are millimetres and microseconds apart, so an ordinary physical path between them always exists.
 
 ## Key results
 
@@ -21,6 +21,10 @@ Nothing in this repository sends information to the past, and no simulation can.
 ![No-signalling test with injected crosstalk](figures/fig3_nosignal_crosstalk.png)
 
 **The protocol's analysis behaves as designed.** The receiver commits to a guess with SHA-256, then emits a content-free trigger at a scheduled time; the sender draws the random bit only after the trigger arrives, so the draw is in the timelike future of the commitment in every frame without relying on clocks. Because the trigger is itself a path from receiver to sender, it must carry nothing about the guess. The analysis is a one-sided Fisher exact test of association between guess and bit at a pre-registered $N$ and 5σ threshold, with no interim looks: two random sources biased the same way give more than half hits with no association, which fools a plain hit-rate test but not this one. Every scheduled attempt is scored; invalid ones count as misses, placed in the way least favourable to a discovery, so discarding inconvenient attempts cannot help. A hit-rate excess of $10^{-3}$ needs about $8.5\times10^{6}$ trials for 80% power; an excess of $10^{-9}$ would take about 200 years at 1 GHz for even 50%.
+
+**First hardware run: the curve holds, no signal.** On 30 November 2026 both experiments ran on `ibm_marrakesh`, a 156-qubit IBM Heron processor, with 20,000 shots per circuit; how the result would be read was committed publicly before the jobs were submitted. The P-CTC circuit follows the theoretical curve, with the "fair" coin reading 1 in 1.9% of kept runs at the full paradox (theory: 0). Bob's marginal does not depend on Alice's setting on either an adjacent pair ($z = +0.41$) or a pair five couplings apart ($z = +1.10$), which excludes a setting-dependent shift above roughly 1.5 percentage points. Raw data and a calibration snapshot are in [`results/hardware/`](results/hardware/).
+
+![Hardware run on ibm_marrakesh](figures/fig6_hardware.png)
 
 **Peeking at the data inflates false positives.** On pure noise, checking significance at 100 interim points and stopping at the first crossing turns a nominal 5% test into a 31% one, and a nominal 3σ test into one that fires about 13.6 times too often. This is why $N$ is fixed in advance.
 
@@ -56,8 +60,9 @@ scripts/
     make_figures.py   regenerates figures and results
     check_results.py  compares a fresh results.json with the committed one (CI)
     run_ibm.py        submits both experiments to IBM hardware or a local noise model
+    plot_hardware.py  draws figures/fig6_hardware.png from a saved hardware run
 figures/          the five figures used in the paper
-results/          results.json, every number quoted in the paper
+results/          results.json (simulations) and hardware/ (raw hardware runs)
 paper/            paper.md
 docs/protocol.md  the protocol and a pre-registration template
 docs/hardware.md  how to run the circuits on IBM hardware

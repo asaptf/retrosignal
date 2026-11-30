@@ -1,7 +1,7 @@
 # Running on IBM Quantum hardware
 
-No hardware data are reported in this repository yet. This page describes how
-to collect them so that they are comparable with the simulations.
+This page describes how to collect hardware data so that they are comparable
+with the simulations. The first run is recorded in the addendum at the end.
 
 ## 1. Account
 
@@ -125,3 +125,28 @@ readout chain: a symmetric readout flip is invisible at a
 marginal of exactly 1/2 but not once something else has moved the marginal
 (`src/retrosignal/nosignal.py`). Fix the number of shots **before** looking at
 the data and do not top up a run because it came out close to a threshold.
+
+## Addendum, 30 November 2026: first run
+
+Plan file as committed in `5719eb2`, SHA-256
+`89a79f85686f923104f1091f5cd508388ac6a1596399bbd2b9af55aa3b51a5e1`; run
+parameters `--backend least_busy --shots 20000` (default `--blocks 10`).
+Sections 1 to 7 above were not changed after the run; only the first
+paragraph of this page and this addendum were.
+
+- Backend `ibm_marrakesh` (156-qubit Heron), submitted 10:52 UTC. Two jobs,
+  both completed: `dc6lavuq4uuc73abpva0` (P-CTC sweep, qubits 0–2) and
+  `dc6lb06q4uuc73abpvbg` (no-signalling, 40 interleaved blocks). No other
+  hardware jobs were submitted. Processor time 74 s.
+- Measured qubits matched the plan: adjacent pair 27 → 28; far pair
+  85 → 102 at the ends of the path 85–84–83–96–103–102.
+- Setting effect: adjacent `z = +0.41`, far `z = +1.10`;
+  `layout_interaction_z = -0.49`.
+- Reading under section 6: first row, "consistent with isolated qubits at
+  this sample size". Bound on the setting-dependent shift in Bob's marginal
+  (95%): adjacent [−0.008, +0.012], far [−0.004, +0.015].
+- Calibration for the qubits used was retrieved after the run for the
+  submission time (last calibration update 10:27 UTC) and is stored next to
+  the raw data as `*.calibration.json`.
+
+Raw data: `results/hardware/ibm_marrakesh-2026-11-30T105512+0000.json`.
