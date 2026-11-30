@@ -5,8 +5,8 @@ type: software
 authors:
   - family-names: Sapunov
     given-names: Andrey
-version: 0.1.0
-date-released: 2026-11-29
+version: 0.2.0
+date-released: 2026-11-30
 license: MIT
 keywords:
   - quantum foundations

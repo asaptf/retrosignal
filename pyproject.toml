@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "retrosignal"
-version = "0.1.0"
+version = "0.2.0"
 description = "Simulations and a pre-registered protocol for testing retrocausal signalling claims"
 readme = "README.md"
 license = "MIT"
