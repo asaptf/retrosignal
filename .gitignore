@@ -9,3 +9,4 @@ dist/
 # IBM Quantum credentials must never be committed
 .env
 qiskit-ibm.json
+paper/arxiv/build/

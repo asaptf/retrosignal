@@ -1,0 +1,12 @@
+sequenceDiagram
+    participant R as Receiver
+    participant T as Trigger line
+    participant S as Sender / QRNG
+    participant L as Public ledger
+    R->>L: commit hash SHA-256(salt || guess)
+    R->>T: emit content-free trigger at scheduled time
+    T->>S: trigger arrives (at or below c)
+    S->>S: draw QRNG bit
+    S->>L: publish bit
+    R->>L: reveal salt and guess
+    L->>L: verify commitment and event order, score hit or miss
