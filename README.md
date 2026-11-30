@@ -1,5 +1,7 @@
 # retrosignal
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24687085.svg)](https://doi.org/10.5281/zenodo.24687085)
+
 Simulations and a pre-registered protocol for testing claims of retrocausal signalling.
 
 The question is whether a receiver can record a bit that predicts a bit chosen later, in the receiver's timelike future, by a quantum random number generator. Known physics says no: the no-signalling theorem, relativistic causality and the thermodynamic arrow of records each forbid it independently. This repository takes the question seriously enough to state what would have to be true for the answer to be yes, and provides the tools that would test such a claim: exact models and circuits for two quantum models of closed timelike curves, a no-signalling test that accounts for crosstalk, and a commit, trigger and reveal protocol with a fixed, pre-registered analysis. The headline result is a null one. No retrocausal effect is reported, none is expected from simulation, and the analysis pipeline has been validated against null data, an injected forward leak, matched biases of the two random sources, selectively invalidated attempts and malformed records.

@@ -302,6 +302,10 @@ We asked what would have to be true for a recorded bit to predict a later quantu
 
 The next steps are experimental and modest. They are to extend the hardware run of Section 5.5 to much larger samples, to a second backend and to randomised qubit assignment; to characterise crosstalk explicitly and compare it with the model; to measure the Sorkin parameter for multi-path interference on qutrits; to add a quantum-switch simulation; and to carry out a real two-laboratory, trigger-ordered run of the protocol. We expect null results from all of them, and the tools are intended to make those null results informative.
 
+## Data and code availability
+
+The code, the simulation results, the raw data and calibration snapshot of the hardware run, and the scripts that regenerate every figure and number in this paper are available at <https://github.com/asaptf/retrosignal> and archived on Zenodo, [doi:10.5281/zenodo.24687086](https://doi.org/10.5281/zenodo.24687086) (version 0.2.0).
+
 ## Acknowledgements
 
 Code, figures and text were prepared with the assistance of AI tools; the author takes responsibility for the content.
