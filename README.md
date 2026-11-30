@@ -28,6 +28,10 @@ Nothing in this repository sends information to the past, and no simulation can.
 
 **Peeking at the data inflates false positives.** On pure noise, checking significance at 100 interim points and stopping at the first crossing turns a nominal 5% test into a 31% one, and a nominal 3σ test into one that fires about 13.6 times too often. This is why $N$ is fixed in advance.
 
+**How wide is the gap?** For the one route that current experiments can reach, a breakdown of no-signalling inside quantum theory, [docs/bounds.md](docs/bounds.md) collects the experimental bounds on nonlinear quantum mechanics, third-order interference (the Born rule), quantum non-equilibrium and finite-speed influences, each checked against its source. Nothing has been detected; the remaining gaps are open only to dedicated precision experiments, so under the project's stop rule this route is closed for us.
+
+![Experimental bounds](figures/fig7_bounds.png)
+
 ## Related work
 
 Each part has a close precedent, discussed in the paper. Rybotycki et al. ([arXiv:2409.11348](https://arxiv.org/abs/2409.11348)) report significant no-signalling violations on IBM devices, which is why crosstalk is treated here as the main systematic. Huang et al. ([arXiv:2501.16335](https://arxiv.org/abs/2501.16335)) run post-selected CTC protocols on cloud hardware for a different purpose. The Transparent Psi Project ([Kekecs et al. 2023](https://doi.org/10.1098/rsos.191375)) is the closest pre-registered precedent for the protocol, which differs by fixing the causal order with a physical trigger and by testing association rather than hit rate.
@@ -61,11 +65,13 @@ scripts/
     check_results.py  compares a fresh results.json with the committed one (CI)
     run_ibm.py        submits both experiments to IBM hardware or a local noise model
     plot_hardware.py  draws figures/fig6_hardware.png from a saved hardware run
+    plot_bounds.py    draws figures/fig7_bounds.png, the map of experimental bounds
 figures/          the five figures used in the paper
 results/          results.json (simulations) and hardware/ (raw hardware runs)
 paper/            paper.md
 docs/protocol.md  the protocol and a pre-registration template
 docs/hardware.md  how to run the circuits on IBM hardware
+docs/bounds.md    experimental bounds on route A, with sources
 tests/            unit tests
 ```
 
