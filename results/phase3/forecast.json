@@ -1,0 +1,52 @@
+{
+  "experiments": {
+    "planck_lowE_like": {
+      "noise": 0.0022280295008143824,
+      "fsky": 0.5,
+      "sigma_tau": 0.008600000000001592
+    },
+    "litebird_like": {
+      "noise": 0.0,
+      "fsky": 0.7,
+      "sigma_tau": 0.0023448566685378507
+    }
+  },
+  "truths": {
+    "jump": {
+      "kc_inv": 309.6715486843182,
+      "model": "jump",
+      "beta": 0.8196584623850731,
+      "tau": 0.061019239593437594
+    },
+    "atan1": {
+      "kc_inv": 5437.068194221156,
+      "model": "atan",
+      "beta": 0.0,
+      "alpha": 1.0,
+      "lam": 1.0,
+      "tau": 0.07045255566404832
+    }
+  },
+  "results": {
+    "jump/planck_lowE_like": {
+      "delta_chi2_EE": 0.034349359103200694,
+      "tau_of_wrong_fit": 0.056624180415040096,
+      "tau_true": 0.061019239593437594
+    },
+    "jump/litebird_like": {
+      "delta_chi2_EE": 5.091581246208939,
+      "tau_of_wrong_fit": 0.056317532881014036,
+      "tau_true": 0.061019239593437594
+    },
+    "atan1/planck_lowE_like": {
+      "delta_chi2_EE": 0.28833995318874917,
+      "tau_of_wrong_fit": 0.06288930334236877,
+      "tau_true": 0.07045255566404832
+    },
+    "atan1/litebird_like": {
+      "delta_chi2_EE": 1.712308643605473,
+      "tau_of_wrong_fit": 0.0657904757062906,
+      "tau_true": 0.07045255566404832
+    }
+  }
+}
