@@ -34,6 +34,8 @@ Nothing in this repository sends information to the past, and no simulation can.
 
 ![Experimental bounds](figures/fig7_bounds.png)
 
+The one positive hint on that map, a large-scale power deficit in Planck data that has been linked to quantum non-equilibrium, is re-examined in [docs/phase3.md](docs/phase3.md): it reproduces in Planck 2018 temperature at a level similar to Planck 2015, weakens when polarisation is added, and cannot be tested further with Planck; a forecast for LiteBIRD is recorded there.
+
 ## Related work
 
 Each part has a close precedent, discussed in the paper. Rybotycki et al. ([arXiv:2409.11348](https://arxiv.org/abs/2409.11348)) report significant no-signalling violations on IBM devices, which is why crosstalk is treated here as the main systematic. Huang et al. ([arXiv:2501.16335](https://arxiv.org/abs/2501.16335)) run post-selected CTC protocols on cloud hardware for a different purpose. The Transparent Psi Project ([Kekecs et al. 2023](https://doi.org/10.1098/rsos.191375)) is the closest pre-registered precedent for the protocol, which differs by fixing the causal order with a physical trigger and by testing association rather than hit rate.
