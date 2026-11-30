@@ -20,7 +20,10 @@ LANG = sys.argv[3] if len(sys.argv) > 3 else "ru"
 
 body = subprocess.run(
     ["pandoc", "--from", "markdown-implicit_figures+smart", "--to", "html5", "--wrap=none"],
-    input=SRC.read_text(), capture_output=True, text=True, check=True,
+    input=SRC.read_text(),
+    capture_output=True,
+    text=True,
+    check=True,
 ).stdout
 
 
@@ -34,7 +37,7 @@ body = re.sub(
 )
 m = re.search(r"(<h2[^>]*>.*?</h2>.*?)(?=<h2)", body, flags=re.S)
 if m:
-    body = body[: m.start()] + f'<section class="tldr">{m.group(1)}</section>' + body[m.end():]
+    body = body[: m.start()] + f'<section class="tldr">{m.group(1)}</section>' + body[m.end() :]
 last = body.rfind("<h2")
 body = body[:last] + '<div class="refs">' + body[last:] + "</div>"
 body = re.sub(r"<p>(Андрей Сапунов|Andrey Sapunov)</p>", r'<p class="byline">\1</p>', body, count=1)
@@ -42,7 +45,7 @@ body = re.sub(r"<p>(Андрей Сапунов|Andrey Sapunov)</p>", r'<p class
 title = re.search(r"<h1[^>]*>(.*?)</h1>", body, flags=re.S).group(1)
 html = f"""<!doctype html>
 <html lang="{LANG}"><head><meta charset="utf-8"><title>{title}</title>
-<link rel="stylesheet" href="file://{HERE / 'style.css'}"></head>
+<link rel="stylesheet" href="file://{HERE / "style.css"}"></head>
 <body>{body}</body></html>"""
 tmp = OUT.with_suffix(".html")
 tmp.write_text(html)
