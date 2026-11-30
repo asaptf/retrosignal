@@ -10,3 +10,4 @@ dist/
 .env
 qiskit-ibm.json
 paper/arxiv/build/
+results/phase3/*.log

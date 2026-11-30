@@ -21,6 +21,7 @@ dependencies = ["numpy>=1.26", "scipy>=1.11"]
 [project.optional-dependencies]
 qiskit = ["qiskit>=1.2", "qiskit-aer>=0.15", "qiskit-ibm-runtime>=0.30"]
 figures = ["matplotlib>=3.8", "pylatexenc>=2.10"]
+cosmo = ["camb>=1.5", "cobaya>=3.5"]
 dev = ["pytest>=8", "ruff>=0.6"]
 
 [tool.setuptools.packages.find]
