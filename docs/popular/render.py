@@ -29,7 +29,8 @@ body = subprocess.run(
 
 def figure(m: re.Match) -> str:
     src = (SRC.parent / m.group(1)).resolve()
-    return f'<figure><img src="file://{src}" alt="{m.group(2)}" /><figcaption>{m.group(3)}</figcaption></figure>'
+    img = f'<img src="file://{src}" alt="{m.group(2)}" />'
+    return f"<figure>{img}<figcaption>{m.group(3)}</figcaption></figure>"
 
 
 body = re.sub(
