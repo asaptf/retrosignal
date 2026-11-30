@@ -1,0 +1,216 @@
+{
+  "backend": "ibm_marrakesh",
+  "job_ids": [
+    "dc6lavuq4uuc73abpva0",
+    "dc6lb06q4uuc73abpvbg"
+  ],
+  "utc": "2026-11-30T10:55:12+00:00",
+  "shots": 20000,
+  "pctc_measured_qubits": [
+    {
+      "out[0]": 0,
+      "bell[0]": 1,
+      "bell[1]": 2
+    },
+    {
+      "out[0]": 0,
+      "bell[0]": 1,
+      "bell[1]": 2
+    },
+    {
+      "out[0]": 0,
+      "bell[0]": 1,
+      "bell[1]": 2
+    },
+    {
+      "out[0]": 0,
+      "bell[0]": 1,
+      "bell[1]": 2
+    },
+    {
+      "out[0]": 0,
+      "bell[0]": 1,
+      "bell[1]": 2
+    },
+    {
+      "out[0]": 0,
+      "bell[0]": 1,
+      "bell[1]": 2
+    },
+    {
+      "out[0]": 0,
+      "bell[0]": 1,
+      "bell[1]": 2
+    },
+    {
+      "out[0]": 0,
+      "bell[0]": 1,
+      "bell[1]": 2
+    },
+    {
+      "out[0]": 0,
+      "bell[0]": 1,
+      "bell[1]": 2
+    }
+  ],
+  "pctc": [
+    {
+      "phi": 0.0,
+      "p_success": 0.964,
+      "p1": 0.5033195020746888,
+      "p1_theory": 0.4999999999999999,
+      "p_success_theory": 1.0
+    },
+    {
+      "phi": 0.39269908169872414,
+      "p_success": 0.9327,
+      "p1": 0.4825238554733569,
+      "p1_theory": 0.4903003562089485,
+      "p_success_theory": 0.9809698831278217
+    },
+    {
+      "phi": 0.7853981633974483,
+      "p_success": 0.88155,
+      "p1": 0.4490953434291872,
+      "p1_theory": 0.460495713220364,
+      "p_success_theory": 0.9267766952966369
+    },
+    {
+      "phi": 1.1780972450961724,
+      "p_success": 0.8059,
+      "p1": 0.40197294949745627,
+      "p1_theory": 0.40875342313612567,
+      "p_success_theory": 0.8456708580912725
+    },
+    {
+      "phi": 1.5707963267948966,
+      "p_success": 0.71395,
+      "p1": 0.32985503186497656,
+      "p1_theory": 0.33333333333333326,
+      "p_success_theory": 0.7500000000000001
+    },
+    {
+      "phi": 1.9634954084936207,
+      "p_success": 0.6322,
+      "p1": 0.23671306548560583,
+      "p1_theory": 0.23585857945824903,
+      "p_success_theory": 0.6543291419087277
+    },
+    {
+      "phi": 2.356194490192345,
+      "p_success": 0.5607,
+      "p1": 0.13625824861779917,
+      "p1_theory": 0.12773958089728293,
+      "p_success_theory": 0.5732233047033632
+    },
+    {
+      "phi": 2.748893571891069,
+      "p_success": 0.5027,
+      "p1": 0.05291426297990849,
+      "p1_theory": 0.036664764246936495,
+      "p_success_theory": 0.5190301168721785
+    },
+    {
+      "phi": 3.141592653589793,
+      "p_success": 0.48745,
+      "p1": 0.01877115601600164,
+      "p1_theory": 3.7493994566546427e-33,
+      "p_success_theory": 0.5000000000000001
+    }
+  ],
+  "nosignal": {
+    "adjacent": {
+      "initial_layout": [
+        27,
+        28
+      ],
+      "setting0": {
+        "measured_qubits": {
+          "ca[0]": 27,
+          "cb[0]": 28
+        },
+        "shots": 20000,
+        "ones": 9795
+      },
+      "setting1": {
+        "measured_qubits": {
+          "ca[0]": 27,
+          "cb[0]": 28
+        },
+        "shots": 20000,
+        "ones": 9836
+      },
+      "z": 0.41006980033316076
+    },
+    "far": {
+      "initial_layout": [
+        85,
+        84,
+        83,
+        96,
+        103,
+        102
+      ],
+      "setting0": {
+        "measured_qubits": {
+          "ca[0]": 85,
+          "cb[0]": 102
+        },
+        "shots": 20000,
+        "ones": 9541
+      },
+      "setting1": {
+        "measured_qubits": {
+          "ca[0]": 85,
+          "cb[0]": 102
+        },
+        "shots": 20000,
+        "ones": 9651
+      },
+      "z": 1.1008987883745935
+    }
+  },
+  "block_order": [
+    "far/a0",
+    "far/a0",
+    "adjacent/a0",
+    "far/a0",
+    "far/a1",
+    "adjacent/a1",
+    "adjacent/a0",
+    "far/a1",
+    "adjacent/a0",
+    "adjacent/a0",
+    "far/a0",
+    "adjacent/a1",
+    "far/a0",
+    "far/a0",
+    "adjacent/a1",
+    "adjacent/a1",
+    "adjacent/a1",
+    "adjacent/a0",
+    "adjacent/a1",
+    "far/a1",
+    "adjacent/a1",
+    "far/a1",
+    "far/a0",
+    "far/a1",
+    "far/a1",
+    "far/a0",
+    "adjacent/a0",
+    "adjacent/a0",
+    "adjacent/a0",
+    "adjacent/a1",
+    "adjacent/a0",
+    "adjacent/a1",
+    "far/a0",
+    "far/a1",
+    "far/a0",
+    "far/a1",
+    "adjacent/a1",
+    "adjacent/a0",
+    "far/a1",
+    "far/a1"
+  ],
+  "layout_interaction_z": -0.48814867092314296
+}
