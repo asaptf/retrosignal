@@ -68,7 +68,7 @@ Both models are nonlinear in the input state, which is why neither is ruled out 
 
 ### 2.4 Indefinite causal order
 
-Quantum theory allows the order of two operations to be controlled by a quantum system. In the quantum switch [16], a control qubit in superposition determines whether $A$ acts before $B$ or $B$ before $A$; a photonic implementation was reported by Procopio and co-workers [17]. The process-matrix framework of Oreshkov, Costa and Brukner [18] generalises this. It assumes that quantum mechanics holds locally in each laboratory and makes no assumption about a global causal order. It admits correlations that are incompatible with any definite order, yet by construction no party can signal to its own past. The quantum switch itself is causally non-separable but cannot violate causal inequalities [35]. Indefinite causal order is therefore not, as far as is known, a retrocausal channel. It is relevant because a quantum theory of gravity may be expected to make causal structure dynamical. Proposals to detect gravity-mediated entanglement [19, 20] probe whether gravity can mediate entanglement, which is a different and weaker property.
+Quantum theory allows the order of two operations to be controlled by a quantum system. In the quantum switch [16], a control qubit in superposition determines whether $A$ acts before $B$ or $B$ before $A$; a photonic implementation was reported by Procopio and co-workers [17]. The process-matrix framework of Oreshkov, Costa and Brukner [18] generalises this. It assumes that quantum mechanics holds locally in each laboratory and makes no assumption about a global causal order. It admits correlations that are incompatible with any definite order, yet by construction no party can signal to its own past. The quantum switch itself is causally non-separable but cannot violate causal inequalities [35]. The repository includes a small numerical model of the switch (`src/retrosignal/switch.py`): with one use of each of two operations it decides with certainty whether they commute or anticommute, which no fixed order of single uses achieves [66], while a gate-model simulation of it needs each operation twice. Indefinite causal order is therefore not, as far as is known, a retrocausal channel. It is relevant because a quantum theory of gravity may be expected to make causal structure dynamical. Proposals to detect gravity-mediated entanglement [19, 20] probe whether gravity can mediate entanglement, which is a different and weaker property.
 
 ## 3. Where a loophole could live
 
@@ -197,7 +197,7 @@ These checks exercise the scoring on synthetic event lists. They do not test a p
 
 ### 4.4 Software and reproducibility
 
-The exact models are written in Python with NumPy and SciPy. The circuits use Qiskit 2.x and Qiskit Aer [33]. All random seeds are fixed, including the simulator and transpiler seeds. Running `python scripts/make_figures.py` regenerates every figure and every number in `results/results.json`; the values quoted in Sections 5.1 to 5.4 are taken from that file, and those of Section 5.5 from the saved hardware run in `results/hardware/`. The package has 59 unit tests, which cover the closed forms of Section 4.1 against the numerical models, the no-signalling property, the crosstalk model, the SWAP-chain circuit, and the protocol checks listed above. `scripts/run_ibm.py --fake` runs the hardware job locally on the same noise model through Qiskit Runtime's sampler interface.
+The exact models are written in Python with NumPy and SciPy. The circuits use Qiskit 2.x and Qiskit Aer [33]. All random seeds are fixed, including the simulator and transpiler seeds. Running `python scripts/make_figures.py` regenerates every figure and every number in `results/results.json`; the values quoted in Sections 5.1 to 5.4 are taken from that file, and those of Section 5.5 from the saved hardware run in `results/hardware/`. The package has 65 unit tests, which cover the closed forms of Section 4.1 against the numerical models, the no-signalling property, the crosstalk model, the SWAP-chain circuit, the quantum switch, and the protocol checks listed above. `scripts/run_ibm.py --fake` runs the hardware job locally on the same noise model through Qiskit Runtime's sampler interface.
 
 ## 5. Results
 
@@ -373,6 +373,7 @@ Code, figures and text were prepared with the assistance of AI tools; the author
 63. L. Diósi, "Comment on 'Relativistic covariance and nonlinear quantum mechanics: Tomonaga–Schwinger analysis'," arXiv:2602.06845 (2026).
 64. L. Santamaria Amato *et al.*, "Testing the speed of 'spooky action at a distance' in a tabletop experiment," *Sci. Rep.* **13**, 8201 (2023).
 65. S. Sadana, L. Maccone and U. Sinha, "Quantum computers to test fundamental physics or viceversa," arXiv:2111.02136 (2021).
+66. G. Chiribella, "Perfect discrimination of no-signalling channels via quantum superposition of causal structures," *Phys. Rev. A* **86**, 040301(R) (2012).
 
 ## Appendix A. Pre-registration template
 

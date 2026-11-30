@@ -59,6 +59,7 @@ src/retrosignal/
     dctc.py       Deutsch CTC model, maximum-entropy fixed point
     nosignal.py   Bell-pair no-signalling test with a crosstalk model
     protocol.py   commit / trigger / reveal protocol, analysis, power
+    switch.py     quantum switch, an illustration of indefinite causal order
     circuits.py   Qiskit circuits and Aer runners
 scripts/
     make_figures.py   regenerates figures and results
