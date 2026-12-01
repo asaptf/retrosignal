@@ -5,7 +5,7 @@ type: software
 authors:
   - family-names: Sapunov
     given-names: Andrey
-version: 0.3.0
+version: 0.4.0
 doi: 10.5281/zenodo.24687085
 identifiers:
   - type: doi
