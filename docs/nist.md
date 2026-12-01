@@ -1,7 +1,8 @@
 # Future-bit test on the NIST 2015 loophole-free Bell data — pre-registration
 
 **Status: frozen on 1 December 2026 (commit `c4dca06`); result appended
-below the line.** This file, `scripts/nist_future_bit.py` and
+below the line and archived with release 0.4.0,
+[doi:10.5281/zenodo.24715796](https://doi.org/10.5281/zenodo.24715796).** This file, `scripts/nist_future_bit.py` and
 `src/retrosignal/nist.py` are committed and pushed to the public repository
 before the test mode is run. Any later change is reported as a deviation next
 to the result.

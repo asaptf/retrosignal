@@ -19,7 +19,7 @@ Re-render them if the diagrams in the paper change.
 - **Title:** Testing retrocausal signalling claims: post-selected closed timelike curves, crosstalk-aware no-signalling tests, and a pre-registered commit–reveal protocol
 - **Authors:** Andrey Sapunov
 - **Primary category:** quant-ph
-- **Comments:** 21 pages, 7 figures, 2 diagrams. Code, data and figures: https://github.com/asaptf/retrosignal
+- **Comments:** 22 pages, 7 figures, 2 diagrams. Code, data and figures: https://github.com/asaptf/retrosignal
 - **License:** CC BY 4.0
 - **Abstract:** the abstract of `paper/paper.md` (1879 characters; arXiv's limit is 1920). Inline math in `$...$` is accepted by the form.
 
@@ -29,5 +29,5 @@ Re-render them if the diagrams in the paper change.
   established author in that category.
 - Have at least one human physicist read the paper; so far all reviews have
   been by AI systems.
-- The Zenodo DOI of release 0.3.0 (10.5281/zenodo.24707410) is in the
+- The Zenodo DOI of release 0.4.0 (10.5281/zenodo.24715796) is in the
   paper's data-availability section; update it if a later release is cited.
