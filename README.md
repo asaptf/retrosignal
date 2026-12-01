@@ -36,6 +36,8 @@ Nothing in this repository sends information to the past, and no simulation can.
 
 The one positive hint on that map, a large-scale power deficit in Planck data that has been linked to quantum non-equilibrium, is re-examined in [docs/phase3.md](docs/phase3.md): it reproduces in Planck 2018 temperature at a level similar to Planck 2015, weakens when polarisation is added, and cannot be tested further with Planck; a forecast for LiteBIRD is recorded there.
 
+**No sign that a click predicts the next quantum random bit.** On the public data of the NIST 2015 loophole-free Bell test (1.03 × 10⁹ trials), no association is seen between a detector click and the quantum random setting drawn 10 µs later at either station (about ±1 % of the click probability, roughly ±0.2 percentage points in the next-setting probability among clicks), pre-registered in [docs/nist.md](docs/nist.md). Before registration, all 16 cells of the experiment's published outcome table were reproduced from the processed data, and a naive hit-rate test on the same data shows the false "prediction" a biased generator produces (up to 167σ).
+
 ## Related work
 
 Each part has a close precedent, discussed in the paper. Rybotycki et al. ([arXiv:2409.11348](https://arxiv.org/abs/2409.11348)) report significant no-signalling violations on IBM devices, which is why crosstalk is treated here as the main systematic. Huang et al. ([arXiv:2501.16335](https://arxiv.org/abs/2501.16335)) run post-selected CTC protocols on cloud hardware for a different purpose. The Transparent Psi Project ([Kekecs et al. 2023](https://doi.org/10.1098/rsos.191375)) is the closest pre-registered precedent for the protocol, which differs by fixing the causal order with a physical trigger and by testing association rather than hit rate.
@@ -64,6 +66,7 @@ src/retrosignal/
     nosignal.py   Bell-pair no-signalling test with a crosstalk model
     protocol.py   commit / trigger / reveal protocol, analysis, power
     switch.py     quantum switch, an illustration of indefinite causal order
+    nist.py       NIST 2015 Bell data: loader, Table S-II, lagged association test
     circuits.py   Qiskit circuits and Aer runners
 scripts/
     make_figures.py   regenerates figures and results

@@ -1,6 +1,7 @@
 # Future-bit test on the NIST 2015 loophole-free Bell data — pre-registration
 
-**Status: frozen.** This file, `scripts/nist_future_bit.py` and
+**Status: frozen on 1 December 2026 (commit `c4dca06`); result appended
+below the line.** This file, `scripts/nist_future_bit.py` and
 `src/retrosignal/nist.py` are committed and pushed to the public repository
 before the test mode is run. Any later change is reported as a deviation next
 to the result.
@@ -102,3 +103,58 @@ positive control that the pipeline sees real setting dependence).
   lag dependence, same-station versus cross-station, the secondary windows,
   and the RNG and sync documentation for a forward path; report whatever is
   found, including "unexplained".
+
+---
+
+## Result (added after the run, 1 December 2026)
+
+The published table was reproduced again after the freeze with
+`scripts/nist_table_s2.py` (`results/nist/table_s2.json`). The frozen
+analysis was run once, at commit `c4dca06` with no code changes,
+with `python scripts/nist_future_bit.py --mode test`. Output:
+`results/nist/future_bit.json`. Deviations from the plan: none.
+
+**Gate.** All six primary runs and all five secondary runs passed. Across
+the 11 runs, lag-0 Alice–Bob coincidences were 373–579 times the largest
+side-lag count (373–799 across individual comparisons), and the side-lag
+counts (15–90 per run) match the accidental rate; the own-setting control
+gives |z| = 110–210. The script enforces the gate for the primary runs; the
+five secondary runs were included because their files exist, and all of them
+also passed it.
+
+**Primary test: no candidate.** 1.03 × 10⁹ trials in six runs.
+
+| Click at trial n → setting at trial n+1 | z | RD = P(+ \| s′) − P(+ \| s) | 95 % interval |
+|---|---|---|---|
+| Alice → Alice | −0.01 | −1.3 × 10⁻⁸ | [−2.5, +2.5] × 10⁻⁶ |
+| Alice → Bob | +1.10 | +1.4 × 10⁻⁶ | [−1.1, +3.9] × 10⁻⁶ |
+| Bob → Bob | +0.01 | +1.9 × 10⁻⁸ | [−2.6, +2.6] × 10⁻⁶ |
+| Bob → Alice | −0.79 | −1.1 × 10⁻⁶ | [−3.7, +1.6] × 10⁻⁶ |
+
+For each station pair, the 95 % interval for the pooled adjusted
+click-probability difference lies within ±4 × 10⁻⁶; at the observed click
+rates (4.3–4.6 × 10⁻⁴ per trial) this is about 1 % in relative terms,
+equivalent under balanced settings to roughly 0.2 percentage points in the
+next-setting probability among trials with a click. These are pairwise,
+pooled intervals, not bounds for every run or stratum.
+
+**Secondary analyses.** Across the 308 five-pulse per-run statistics
+(11 runs × 7 lags × 4 pairs) the largest |z| was 3.21 (mean 0.09, standard
+deviation 0.98); across the 16 pooled checks with the 1-, 3- and 7-pulse
+windows or with flagged blocks excluded, the largest |z| was 1.44.
+
+**The naive hit rate.** Guessing the next setting as the current outcome bit
+"beats" 1/2 at Alice in every run (z = 1.6 to 4.6) and by z = 167 in run
+01-11, whose RNG was known to be biased; with an unbiased Bob it does not.
+Alice's QRNG favoured one setting slightly (NIST reported this), and almost
+every outcome bit is 0, so the guess "0" matches more than half the time
+with no association at all. The stratified association test is unaffected.
+This is the trap `docs/protocol.md` is designed against, on real data.
+
+**Reading.** In the NIST 2015 data no association is seen between a
+detector click and the quantum random setting drawn 10 µs later, at either
+station, at the level of a few parts in 10⁶ in click probability.
+Conditioning on current settings and 10-s blocks adjusts for between-block
+drift; the intervals constrain the net lag-one association, including any
+net contribution from forward influence, for this apparatus. It is not
+evidence about retrocausality in general.

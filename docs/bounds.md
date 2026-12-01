@@ -116,6 +116,19 @@ signal. If every leg of a relay respects one preferred time ordering, as for
 instantaneous pilot-wave influences along a leaf of the foliation, no relay
 reaches the sender's timelike past.
 
+## 4a. Prediction of a later quantum random bit (this project)
+
+Not a bound on a mechanism but on the operational question itself. In the
+NIST 2015 loophole-free Bell data (1.03 × 10⁹ trials, six runs), a detector
+click at trial n does not predict the QRNG setting at trial n + 1, 10 µs
+later, at either station: for each station pair the 95 % interval of the
+pooled adjusted click-probability difference lies within ±4 × 10⁻⁶, about
+1 % of the click probability of ~4.4 × 10⁻⁴ per trial, or roughly 0.2
+percentage points in the next-setting probability among trials with a click
+(balanced settings). Pre-registered in `docs/nist.md`; because the setting is
+in the timelike future of the click, the intervals constrain the net
+association including any net forward influence.
+
 ## 5. Verdict under the stop rule
 
 * **No route is closed by a theorem.** Each is bounded, none is excluded.
