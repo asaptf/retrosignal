@@ -132,4 +132,7 @@ cosmic-variance-limited EE measurement would therefore show a modest shape
 preference for it, and τ inferred from EE under a no-deficit spectrum would be
 biased low by about 0.005. Testing that bias needs an independent optical-depth
 estimate with sufficient precision and controlled systematics. This forecast
-is recorded in the public repository before any LiteBIRD data exist.
+is recorded in the public repository (commit `2ff5180`, 30 November 2026)
+and archived on Zenodo with release 0.3.0,
+[doi:10.5281/zenodo.24707410](https://doi.org/10.5281/zenodo.24707410), before any
+LiteBIRD data exist.

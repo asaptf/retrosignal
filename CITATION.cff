@@ -14,6 +14,9 @@ identifiers:
   - type: doi
     value: 10.5281/zenodo.24687086
     description: Version 0.2.0
+  - type: doi
+    value: 10.5281/zenodo.24707410
+    description: Version 0.3.0
 repository-code: https://github.com/asaptf/retrosignal
 date-released: 2026-12-01
 license: MIT

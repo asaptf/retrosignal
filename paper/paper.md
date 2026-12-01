@@ -304,7 +304,7 @@ The next steps are experimental and modest. They are to extend the hardware run 
 
 ## Data and code availability
 
-The code, the simulation results, the raw data and calibration snapshot of the hardware run, and the scripts that regenerate every figure and number in this paper are available at <https://github.com/asaptf/retrosignal> and archived on Zenodo, [doi:10.5281/zenodo.24687086](https://doi.org/10.5281/zenodo.24687086) (version 0.2.0).
+The code, the simulation results, the raw data and calibration snapshot of the hardware run, and the scripts that regenerate every figure and number in this paper are available at <https://github.com/asaptf/retrosignal> and archived on Zenodo, [doi:10.5281/zenodo.24707410](https://doi.org/10.5281/zenodo.24707410) (version 0.3.0; all versions: [doi:10.5281/zenodo.24687085](https://doi.org/10.5281/zenodo.24687085)).
 
 ## Acknowledgements
 

@@ -29,5 +29,5 @@ Re-render them if the diagrams in the paper change.
   established author in that category.
 - Have at least one human physicist read the paper; so far all reviews have
   been by AI systems.
-- The Zenodo DOI of release 0.2.0 (10.5281/zenodo.24687086) is in the
+- The Zenodo DOI of release 0.3.0 (10.5281/zenodo.24707410) is in the
   paper's data-availability section; update it if a later release is cited.
