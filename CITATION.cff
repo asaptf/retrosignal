@@ -5,7 +5,7 @@ type: software
 authors:
   - family-names: Sapunov
     given-names: Andrey
-version: 0.2.0
+version: 0.3.0
 doi: 10.5281/zenodo.24687085
 identifiers:
   - type: doi
@@ -15,7 +15,7 @@ identifiers:
     value: 10.5281/zenodo.24687086
     description: Version 0.2.0
 repository-code: https://github.com/asaptf/retrosignal
-date-released: 2026-11-30
+date-released: 2026-12-01
 license: MIT
 keywords:
   - quantum foundations

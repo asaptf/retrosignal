@@ -2,7 +2,7 @@
 
 **Andrey Sapunov**
 
-*Preprint, version 0.2. Simulation study with one exploratory hardware run.*
+*Preprint, version 0.3. Simulation study with one exploratory hardware run and a reanalysis of public Planck data.*
 
 ## Abstract
 
