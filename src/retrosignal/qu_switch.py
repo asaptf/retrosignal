@@ -163,3 +163,90 @@ def vbc_terms(p: np.ndarray) -> tuple[float, float, float]:
         ]
     )
     return float(t1_), float(t2_), float(t3_)
+
+
+# --- Post-hoc (not pre-registered): distance to the no-signalling set ---------
+
+
+def _flat(s, o) -> int:
+    return BITS.index(s) * 16 + BITS.index(o)
+
+
+def vbc_weights() -> np.ndarray:
+    """Linear weights w such that w @ p.ravel() is the VBC sum (bound 7/4)."""
+    r = (0, 1)
+    w = np.zeros(256)
+    for x1, x2, z in itertools.product(r, repeat=3):
+        for a, cc in itertools.product(r, r):
+            w[_flat((x1, x2, 0, z), (a, x1, 0, cc))] += 1 / 8
+            w[_flat((x1, x2, 0, z), (x2, a, 1, cc))] += 1 / 8
+    for y, z in itertools.product(r, r):
+        for a1, a2, b, cc in itertools.product(r, repeat=4):
+            if b ^ cc == y * z:
+                w[_flat((0, 0, y, z), (a1, a2, b, cc))] += 1 / 4
+    return w
+
+
+def _ns_constraints() -> tuple[np.ndarray, np.ndarray]:
+    """Normalisation plus the T1 and T2 equalities, as A p = b on p.ravel()."""
+    r = (0, 1)
+    rows, rhs = [], []
+    for s in BITS:
+        row = np.zeros(256)
+        row[[_flat(s, o) for o in BITS]] = 1
+        rows.append(row)
+        rhs.append(1.0)
+    for y, b in itertools.product(r, r):
+        for x1, x2, z in list(itertools.product(r, repeat=3))[1:]:
+            row = np.zeros(256)
+            for a1, a2, cc in itertools.product(r, repeat=3):
+                row[_flat((x1, x2, y, z), (a1, a2, b, cc))] += 1
+                row[_flat((0, 0, y, 0), (a1, a2, b, cc))] -= 1
+            rows.append(row)
+            rhs.append(0.0)
+    for x1, x2, z in itertools.product(r, repeat=3):
+        for a1, a2, cc in itertools.product(r, repeat=3):
+            row = np.zeros(256)
+            for b in r:
+                row[_flat((x1, x2, 0, z), (a1, a2, b, cc))] += 1
+                row[_flat((x1, x2, 1, z), (a1, a2, b, cc))] -= 1
+            rows.append(row)
+            rhs.append(0.0)
+    return np.array(rows), np.array(rhs)
+
+
+def nearest_no_signalling(p: np.ndarray) -> tuple[float, float, np.ndarray]:
+    """Smallest eps such that a no-signalling table lies within total-variation
+    distance eps of p in every setting, the lowest VBC value among such tables,
+    and one nearest no-signalling table (shaped like p).
+    """
+    from scipy.optimize import linprog
+
+    pv = p.reshape(16, 16).ravel()
+    a, b = _ns_constraints()
+    nv = 513  # p' (256), |p' - p| (256), eps
+    a_eq = np.hstack([a, np.zeros((len(a), 257))])
+    a_ub, b_ub = [], []
+    for i in range(256):
+        for sign in (1, -1):
+            row = np.zeros(nv)
+            row[i], row[256 + i] = sign, -1
+            a_ub.append(row)
+            b_ub.append(sign * pv[i])
+    for k in range(16):
+        row = np.zeros(nv)
+        row[256 + 16 * k : 272 + 16 * k] = 0.5
+        row[512] = -1
+        a_ub.append(row)
+        b_ub.append(0.0)
+    a_ub = np.array(a_ub)
+    cost = np.zeros(nv)
+    cost[512] = 1
+    first = linprog(cost, A_ub=a_ub, b_ub=b_ub, A_eq=a_eq, b_eq=b, bounds=(0, None))
+    eps = float(first.fun)
+    near = np.clip(first.x[:256], 0, None).reshape(p.shape)
+    cost = np.zeros(nv)
+    cost[:256] = vbc_weights()
+    bounds = [(0, None)] * 512 + [(0, eps * (1 + 1e-6) + 1e-9)]
+    second = linprog(cost, A_ub=a_ub, b_ub=b_ub, A_eq=a_eq, b_eq=b, bounds=bounds)
+    return eps, float(second.fun), near

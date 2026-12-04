@@ -90,3 +90,72 @@ hidden-variable model that satisfies no-signalling: the p-values are close to
 uniform and fewer than 2 % fall below 0.005. With Bob's marginal shifted by
 ±0.025 depending on x1, T1 gives p < 10⁻⁶ while T2 stays unflagged. The same
 file checks that the loader reproduces the three VBC terms above.
+
+---
+
+## Result (added after the run, 4 December 2026)
+
+The frozen analysis was run once, at commit `8570a5a` with no code changes,
+with `python scripts/qu_switch.py`. Output: `results/qu_switch/no_signalling.json`.
+Deviations from the plan: none. The inferred number of events per setting is
+6159–6611, and the published SDs match the binomial form at that N within
+0.2 % in every usable cell.
+
+**T1 (switch settings → Bob): consistent.** p = 0.51 (y = 0) and 0.19
+(y = 1); Bob's outcome probability varies across the eight switch settings by
+at most 0.016 from the pooled value, within counting noise.
+
+**T2 (Bob's setting → switch outcomes): three of eight tests flagged, none at
+5 σ.**
+
+| x1 x2 z | χ² (7 dof) | p |
+|---|---|---|
+| 000 | 34.9 | 1.2 × 10⁻⁵ |
+| 001 | 17.2 | 0.016 |
+| 010 | 10.3 | 0.17 |
+| 011 | 14.6 | 0.042 |
+| 100 | 30.9 | 6.5 × 10⁻⁵ |
+| 101 | 18.5 | 0.0098 |
+| 110 | 18.2 | 0.011 |
+| 111 | 33.8 | 1.9 × 10⁻⁵ |
+
+The excess is spread over the whole family (total χ² = 178 for 56 degrees of
+freedom; Fisher combination p = 3 × 10⁻¹⁴), not concentrated in one setting.
+As the plan requires, we checked it against the inferred counts: with N
+halved no test is flagged (smallest p = 0.017); with N doubled nearly all are.
+The flags therefore mean that the tables recorded with y = 0 and y = 1 differ
+by roughly twice the variance that the published photon-counting SDs imply.
+They do not, on their own, identify a cause.
+
+**Post hoc (not pre-registered; `scripts/qu_switch_posthoc.py`,
+`results/qu_switch/posthoc.json`).**
+
+* The excess lives in the rare outcomes. For the 36 outcome cells with
+  pooled probability below 2 % (the outcomes the ideal switch suppresses),
+  the y = 1 versus y = 0 differences have a standard deviation of 2.0 in
+  units of their binomial standard error; for the 28 main cells it is 1.2.
+* No single party's marginal follows Bob's setting: across the 24
+  comparisons of P(a1), P(a2) and P(c) between y = 0 and y = 1, the largest
+  |z| is 2.6.
+* In total-variation distance, the tables are 0.0127 from the nearest
+  no-signalling set (linear program, one distance for all 16 settings).
+  Tables resampled at the same N from that nearest no-signalling table give
+  0.0115 (median) and 0.0155 (95th percentile): the distance is the size of
+  counting noise.
+* Among all no-signalling tables within that distance, the lowest VBC value
+  is 1.784, still above 7/4. The binomial standard error of the published
+  value 1.809 is 0.0024, so the margin of 0.059 is 24 standard errors, and 12
+  if every uncertainty is doubled.
+
+**Reading.** Bob's statistics do not depend on the switch settings. The
+switch parties' joint statistics do differ between Bob's two settings by more
+than the published uncertainties allow, but only in rare outcomes, without a
+shift in any one party's marginal, and by a total-variation amount typical
+of counting noise. That pattern is what one expects from variation between
+separately recorded settings (for example in background or accidental
+coincidences), which the published SDs leave out; the tables cannot tell
+this apart from other causes. It does not affect the reported violation:
+removing the inconsistency in the least costly way leaves the VBC value at
+1.784 or above. The practical point is that the published SDs understate the
+setting-to-setting variability of rare outcomes, so tests built on them
+should allow roughly a factor of two in variance.

@@ -72,3 +72,16 @@ def test_loader_and_vbc_terms_on_published_tables():
     terms = qs.vbc_terms(p)
     assert np.allclose(terms, (0.4846, 0.4895, 0.8348), atol=6e-5)
     assert sum(terms) > 1.75
+
+
+def test_nearest_no_signalling_is_zero_on_an_exact_model():
+    p = _model(np.random.default_rng(4))
+    eps, vbc, near = qs.nearest_no_signalling(p)
+    assert eps < 1e-7
+    assert np.isclose(vbc, qs.vbc_weights() @ p.ravel(), atol=1e-6)
+    assert vbc <= 1.75 + 1e-9  # a no-signalling model with definite order obeys the bound
+
+
+def test_vbc_weights_match_terms():
+    p = _model(np.random.default_rng(6))
+    assert np.isclose(qs.vbc_weights() @ p.ravel(), sum(qs.vbc_terms(p)))
