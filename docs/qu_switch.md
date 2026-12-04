@@ -123,9 +123,11 @@ The excess is spread over the whole family (total χ² = 178 for 56 degrees of
 freedom; Fisher combination p = 3 × 10⁻¹⁴), not concentrated in one setting.
 As the plan requires, we checked it against the inferred counts: with N
 halved no test is flagged (smallest p = 0.017); with N doubled nearly all are.
-The flags therefore mean that the tables recorded with y = 0 and y = 1 differ
-by roughly twice the variance that the published photon-counting SDs imply.
-They do not, on their own, identify a cause.
+With N halved the family as a whole is still in excess (total χ² = 88.5 for
+56 degrees of freedom, p = 0.0037), so the y = 0 and y = 1 tables differ by
+more than the published photon-counting SDs imply, by a variance factor of
+more than two. Halving N tests an assumed inflation; it does not estimate
+one. The flags do not, on their own, identify a cause.
 
 **Post hoc (not pre-registered; `scripts/qu_switch_posthoc.py`,
 `results/qu_switch/posthoc.json`).**
@@ -142,20 +144,25 @@ They do not, on their own, identify a cause.
   Tables resampled at the same N from that nearest no-signalling table give
   0.0115 (median) and 0.0155 (95th percentile): the distance is the size of
   counting noise.
-* Among all no-signalling tables within that distance, the lowest VBC value
-  is 1.784, still above 7/4. The binomial standard error of the published
+* The distance is the largest total variation over the 16 settings, to
+  tables that satisfy both families of constraints (T1 and T2). Among all
+  such tables at that distance, the lowest VBC value is 1.784, still above
+  7/4. The resampling comparison uses 50 draws from one nearest table; it
+  is descriptive, not a confidence radius for a systematic error, and larger
+  setting-dependent biases are not constrained by it. The binomial standard error of the published
   value 1.809 is 0.0024, so the margin of 0.059 is 24 standard errors, and 12
   if every uncertainty is doubled.
 
-**Reading.** Bob's statistics do not depend on the switch settings. The
-switch parties' joint statistics do differ between Bob's two settings by more
-than the published uncertainties allow, but only in rare outcomes, without a
-shift in any one party's marginal, and by a total-variation amount typical
-of counting noise. That pattern is what one expects from variation between
+**Reading.** Bob's statistics show no dependence on the switch settings. At
+the inferred counts, three of the eight joint switch-outcome distributions
+differ significantly between Bob's settings, so, as the plan requires, we
+make no claim of consistency with no-signalling. The difference is larger
+in rare outcomes, without a shift in any one party's marginal, and its
+total-variation size is typical of counting noise. That pattern is what one expects from variation between
 separately recorded settings (for example in background or accidental
 coincidences), which the published SDs leave out; the tables cannot tell
 this apart from other causes. It does not affect the reported violation:
-removing the inconsistency in the least costly way leaves the VBC value at
-1.784 or above. The practical point is that the published SDs understate the
-setting-to-setting variability of rare outcomes, so tests built on them
-should allow roughly a factor of two in variance.
+every minimum-distance correction that enforces the Bob–rest constraints
+leaves the VBC value at 1.784 or above. The practical point is that the
+published SDs understate the setting-to-setting variability, most of all for
+rare outcomes, so tests built on them should not take them at face value.
