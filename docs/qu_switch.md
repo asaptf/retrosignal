@@ -1,6 +1,8 @@
 # No-signalling checks on the published quantum-switch data of Qu et al. — pre-registration
 
-**Status: frozen on 4 December 2026.** This file, `scripts/qu_switch.py`,
+**Status: frozen on 4 December 2026 (commit `8570a5a`); result appended
+below the line and archived with release 0.5.0,
+[doi:10.5281/zenodo.24818206](https://doi.org/10.5281/zenodo.24818206).** This file, `scripts/qu_switch.py`,
 `src/retrosignal/qu_switch.py` and `tests/test_qu_switch.py` are committed and
 pushed to the public repository before the checks are run on the published
 tables. Any later change is reported as a deviation next to the result.
