@@ -316,7 +316,7 @@ The next steps are experimental and modest. They are to extend the hardware run 
 
 ## Data and code availability
 
-The code, the simulation results, the raw data and calibration snapshot of the hardware run, and the scripts that regenerate every figure and number in this paper are available at <https://github.com/asaptf/retrosignal> and archived on Zenodo, [doi:10.5281/zenodo.24715796](https://doi.org/10.5281/zenodo.24715796) (version 0.4.0; all versions: [doi:10.5281/zenodo.24687085](https://doi.org/10.5281/zenodo.24687085)). Section 5.7 was added after that release. A copy of the quantum-switch tables of [70], released under CC0, is included in `data/qu_switch/`.
+The code, the simulation results, the raw data and calibration snapshot of the hardware run, and the scripts that regenerate every figure and number in this paper are available at <https://github.com/asaptf/retrosignal> and archived on Zenodo, [doi:10.5281/zenodo.24818206](https://doi.org/10.5281/zenodo.24818206) (version 0.5.0; all versions: [doi:10.5281/zenodo.24687085](https://doi.org/10.5281/zenodo.24687085)). A copy of the quantum-switch tables of [70], released under CC0, is included in `data/qu_switch/`.
 
 ## Acknowledgements
 
