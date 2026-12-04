@@ -11,4 +11,4 @@ switch    the quantum switch (illustration of indefinite causal order)
 circuits  Qiskit circuits and Aer runners (needs the ``qiskit`` extra)
 """
 
-__version__ = "0.4.0"
+__version__ = "0.5.0"

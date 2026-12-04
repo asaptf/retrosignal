@@ -1,7 +1,7 @@
 {
   "title": "retrosignal: testing retrocausal signalling claims with post-selected closed timelike curves, crosstalk-aware no-signalling tests and a pre-registered commit-reveal protocol",
   "upload_type": "software",
-  "description": "<p>Simulations, a pre-registered analysis protocol and one exploratory hardware run for testing claims that a recorded bit can predict a bit drawn later by a quantum random number generator. The repository contains exact models of post-selected (P-CTC) and Deutsch (D-CTC) closed timelike curves on a grandfather-paradox circuit family, a no-signalling test with an explicit crosstalk model and a distance control, a commit-trigger-reveal protocol with a one-sided Fisher exact association test, a quantum-switch model, a map of experimental bounds on nonlinear quantum mechanics, third-order interference, quantum non-equilibrium and finite-speed influences, the raw data of a first run on a 156-qubit IBM Heron processor, and a re-examination of the large-scale power deficit in Planck 2018 data that has been linked to quantum non-equilibrium, with a recorded forecast for LiteBIRD, and a pre-registered test on the public NIST 2015 loophole-free Bell data of whether a detector click predicts the quantum random setting drawn 10 microseconds later (no association found). No retrocausal effect is reported. The preprint is in paper/paper.md.</p>",
+  "description": "<p>Simulations, a pre-registered analysis protocol and one exploratory hardware run for testing claims that a recorded bit can predict a bit drawn later by a quantum random number generator. The repository contains exact models of post-selected (P-CTC) and Deutsch (D-CTC) closed timelike curves on a grandfather-paradox circuit family, a no-signalling test with an explicit crosstalk model and a distance control, a commit-trigger-reveal protocol with a one-sided Fisher exact association test, a quantum-switch model, a map of experimental bounds on nonlinear quantum mechanics, third-order interference, quantum non-equilibrium and finite-speed influences, the raw data of a first run on a 156-qubit IBM Heron processor, and a re-examination of the large-scale power deficit in Planck 2018 data that has been linked to quantum non-equilibrium, with a recorded forecast for LiteBIRD, and a pre-registered test on the public NIST 2015 loophole-free Bell data of whether a detector click predicts the quantum random setting drawn 10 microseconds later (no association found), and pre-registered no-signalling checks on the published tables of a photonic quantum-switch violation of the Bell-like causal inequality of van der Lugt, Barrett and Chiribella. No retrocausal effect is reported. The preprint is in paper/paper.md.</p>",
   "creators": [
     {
       "name": "Sapunov, Andrey"
@@ -14,13 +14,15 @@
     "closed timelike curves",
     "cosmic microwave background",
     "crosstalk",
+    "indefinite causal order",
     "no-signalling",
     "pre-registration",
     "qiskit",
     "quantum foundations",
     "quantum non-equilibrium",
-    "quantum random number generator"
+    "quantum random number generator",
+    "quantum switch"
   ],
-  "version": "0.4.0",
+  "version": "0.5.0",
   "language": "eng"
 }
